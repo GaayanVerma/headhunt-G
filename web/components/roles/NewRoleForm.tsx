@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { createRoleSchema } from "@/lib/validation/forms";
 
 const JD_MAX = 50_000;
@@ -88,9 +89,23 @@ export function NewRoleForm() {
 
       <div className="form-actions">
         <button type="submit" className="btn btn--primary" disabled={busy}>
-          {busy ? "Creating…" : "Create role"}
+          {busy ? (
+            <>
+              <span className="spinner" aria-hidden="true" />
+              Creating…
+            </>
+          ) : (
+            <>
+              <Icon name="plus" />
+              Create role
+            </>
+          )}
         </button>
-        {busy ? <span className="muted">Structuring the description…</span> : null}
+        {busy ? (
+          <span className="muted" aria-live="polite">
+            Structuring the description…
+          </span>
+        ) : null}
       </div>
     </form>
   );

@@ -24,11 +24,20 @@ body {
   line-height: var(--leading-normal);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* Subtle atmosphere: a single soft brass aurora top-left, never flat. */
+}
+
+/* Subtle atmosphere: a soft brass + indigo aurora. Painted on a fixed
+   compositor layer rather than `background-attachment: fixed`, which forces a
+   full background repaint on every scroll frame (jank, worst on mobile). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
     radial-gradient(60rem 40rem at 12% -10%, oklch(80% 0.13 84 / 0.06), transparent 60%),
     radial-gradient(50rem 40rem at 110% 0%, oklch(60% 0.1 264 / 0.08), transparent 55%);
-  background-attachment: fixed;
 }
 
 h1,
@@ -107,7 +116,7 @@ svg {
   position: fixed;
   top: var(--space-3);
   left: var(--space-3);
-  z-index: 100;
+  z-index: var(--z-skip-link);
   padding: var(--space-2) var(--space-4);
   background: var(--color-accent);
   color: var(--color-accent-ink);

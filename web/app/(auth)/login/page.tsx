@@ -2,13 +2,11 @@
 
 import type { CSSProperties } from "react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 const card: CSSProperties = { maxWidth: "26rem", margin: "var(--space-8) auto" };
 
 export default function LoginPage() {
-  const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -29,8 +27,9 @@ export default function LoginPage() {
       setBusy(false);
       return;
     }
-    router.push("/roles");
-    router.refresh();
+    // Hard navigation so the server re-renders with the new session cookie; a
+    // soft router.push can render the stale pre-auth tree and bounce to /login.
+    window.location.href = "/roles";
   }
 
   return (

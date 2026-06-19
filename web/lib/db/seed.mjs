@@ -3,6 +3,7 @@ import {
   ExecuteStatementCommand,
   RDSDataClient,
 } from "@aws-sdk/client-rds-data";
+import { hashPassword } from "better-auth/crypto";
 
 /**
  * Dev seed for the HeadHunt data layer: 2 roles, 6 candidates, and 12
@@ -17,6 +18,15 @@ import {
 
 // The development tenant every seeded row belongs to (matches migration 0002).
 const DEV_ORG_ID = "00000000-0000-4000-8000-000000000001";
+
+// A reproducible dev login that owns the dev org's sample data. Password is hashed
+// with Better Auth's own hasher so the account is loginnable. Dev-only credentials.
+const DEV_USER = {
+  id: "dev_user_headhunt_0000000000001",
+  name: "Test Recruiter",
+  email: "test@headhunt.dev",
+  password: "HeadHunt-test-2026",
+};
 
 export const SEED_ROLE_TITLES = [
   "Senior Backend Engineer (seed)",
@@ -154,6 +164,45 @@ const uuid = (name, value) => ({
 const int = (name, value) => ({ name, value: { longValue: value } });
 
 /**
+ * Create the reproducible dev login: a `user`, a credential `account` whose
+ * password is hashed with Better Auth's own hasher (so it's loginnable), and an
+ * owner `member` row tying it to the dev org. Idempotent on the email.
+ */
+async function ensureDevUser(exec) {
+  const found = await exec(`SELECT id FROM "user" WHERE email = :e`, [
+    str("e", DEV_USER.email),
+  ]);
+  if (found.records?.length) {
+    console.log(`Dev user ${DEV_USER.email} already present.`);
+    return;
+  }
+  const password = await hashPassword(DEV_USER.password);
+  await exec(
+    `INSERT INTO "user" (id, name, email, email_verified, created_at, updated_at)
+     VALUES (:id, :name, :email, true, now(), now()) ON CONFLICT (email) DO NOTHING`,
+    [str("id", DEV_USER.id), str("name", DEV_USER.name), str("email", DEV_USER.email)],
+  );
+  await exec(
+    `INSERT INTO "account" (id, account_id, provider_id, user_id, password, created_at, updated_at)
+     VALUES (:id, :accountId, 'credential', :userId, :password, now(), now())`,
+    [
+      str("id", `${DEV_USER.id}_credential`),
+      str("accountId", DEV_USER.id),
+      str("userId", DEV_USER.id),
+      str("password", password),
+    ],
+  );
+  await exec(
+    `INSERT INTO "member" (id, organization_id, user_id, role, created_at)
+     VALUES (:id, :orgId, :userId, 'owner', now())`,
+    [str("id", `${DEV_USER.id}_member`), str("orgId", DEV_ORG_ID), str("userId", DEV_USER.id)],
+  );
+  console.log(
+    `Seeded dev login ${DEV_USER.email} / ${DEV_USER.password} (owner of the dev org).`,
+  );
+}
+
+/**
  * Seed the database. Returns the number of roles inserted (0 when the data was
  * already present). Exported so an integration test can assert idempotency.
  */
@@ -161,6 +210,15 @@ export async function seed(exec = buildExecutor()) {
   if (process.env.NODE_ENV === "production") {
     throw new Error("Refusing to seed in production.");
   }
+
+  // Org + loginnable dev user first (idempotent), so the test login works even
+  // when the sample data is already present.
+  await exec(
+    `INSERT INTO organization (id, name, slug, created_at)
+     VALUES (:id, :name, :slug, now()) ON CONFLICT (id) DO NOTHING`,
+    [str("id", DEV_ORG_ID), str("name", "Default Org"), str("slug", "default-org")],
+  );
+  await ensureDevUser(exec);
 
   const existing = await exec(
     `SELECT count(*) FROM roles WHERE title IN (:t0, :t1)`,
@@ -171,12 +229,6 @@ export async function seed(exec = buildExecutor()) {
     console.log("Seed data already present — nothing to do.");
     return 0;
   }
-
-  await exec(
-    `INSERT INTO organization (id, name, slug, created_at)
-     VALUES (:id, :name, :slug, now()) ON CONFLICT (id) DO NOTHING`,
-    [str("id", DEV_ORG_ID), str("name", "Default Org"), str("slug", "default-org")],
-  );
 
   const candidateIds = [];
   for (const candidate of CANDIDATES) {

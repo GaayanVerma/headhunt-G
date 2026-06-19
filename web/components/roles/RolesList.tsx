@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 
 export interface RoleListItem {
@@ -11,11 +12,15 @@ export interface RoleListItem {
 export function RolesList({ roles }: { roles: RoleListItem[] }) {
   return (
     <ul className="role-grid">
-      {roles.map((role) => (
-        <li className="role-card" key={role.id}>
-          <h3>
+      {roles.map((role, i) => (
+        <li
+          className="role-card"
+          key={role.id}
+          style={{ ["--i" as string]: i } as CSSProperties}
+        >
+          <h2>
             <Link href={`/roles/${role.id}`}>{role.title}</Link>
-          </h3>
+          </h2>
           <div className="role-meta">
             {role.seniority ? <span className="chip">{role.seniority}</span> : null}
             <span>{role.createdAt}</span>

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
-import { SessionMenu } from "@/components/ui/SessionMenu";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -29,6 +27,11 @@ export const metadata: Metadata = {
     "Paste a role, add candidates, and let Claude score the match. A recruiter's decision-support desk.",
 };
 
+// The nonce CSP in proxy.ts is per-request, so every page must render
+// per-request for Next to inject the matching nonce into its scripts. Cascades
+// to every route group below.
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -41,23 +44,7 @@ export default function RootLayout({
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <header className="app-header">
-          <Link href="/roles" className="brand" aria-label="HeadHunt home">
-            <span className="brand-mark">◆</span>
-            <span>
-              Head<b>Hunt</b>
-            </span>
-          </Link>
-          <nav className="app-nav" aria-label="Recruiter navigation">
-            <Link href="/roles">Roles</Link>
-            <Link href="/roles/new">New role</Link>
-            <Link href="/settings/members">Team</Link>
-            <SessionMenu />
-          </nav>
-        </header>
-        <main id="main" className="app-main">
-          {children}
-        </main>
+        {children}
       </body>
     </html>
   );

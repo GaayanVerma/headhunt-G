@@ -13,11 +13,13 @@ colors:
   hairline-strong: "oklch(40% 0.02 264)"
   ink: "oklch(96% 0.004 264)"
   ink-muted: "oklch(72% 0.012 264)"
-  ink-faint: "oklch(58% 0.014 264)"
+  ink-faint: "oklch(66% 0.014 264)"
   rec-strong: "oklch(78% 0.17 152)"
   rec-possible: "oklch(82% 0.15 96)"
   rec-weak: "oklch(76% 0.16 56)"
   rec-not: "oklch(66% 0.19 26)"
+  atmosphere-brass: "oklch(80% 0.13 84 / 0.06)"
+  atmosphere-indigo: "oklch(60% 0.1 264 / 0.08)"
 typography:
   display:
     fontFamily: "Fraunces, Georgia, 'Times New Roman', serif"
@@ -184,9 +186,9 @@ never communicate by hue alone.
 
 - **Ink** (`oklch(96% 0.004 264)`): Primary text — off-white, never pure white.
 - **Ink Muted** (`oklch(72% 0.012 264)`): Secondary text, ledes, labels, body on panels.
-- **Ink Faint** (`oklch(58% 0.014 264)`): Tertiary text — metadata, placeholders,
-  column heads, captions. **Reserve for genuinely de-emphasized small text and
-  verify it against its surface** (see Don'ts).
+- **Ink Faint** (`oklch(66% 0.014 264)`): Tertiary text — metadata, placeholders,
+  column heads, captions. Tuned to clear 4.5:1 on every felt surface (bg→inset);
+  still the most de-emphasized text tier, so reserve it for genuinely secondary copy.
 - **Dark Felt** (`oklch(15% 0.012 264)`): The body ground — a warm near-black the
   whole product rests on.
 - **Felt Raised** (`oklch(18.5% 0.014 264)`): Cards, panels, the first surface up.
@@ -195,6 +197,18 @@ never communicate by hue alone.
 - **Hairline** (`oklch(30% 0.018 264)`): Default 1px borders and dividers.
 - **Hairline Strong** (`oklch(40% 0.02 264)`): Emphasized borders, ghost-button
   stroke, hover-state borders.
+
+### Atmosphere
+
+Two ultra-low-alpha radial stops paint the ambient aurora on a fixed
+`body::before` layer (never `background-attachment: fixed`). Decoration only —
+never place text or UI directly on them, and never raise their alpha enough to
+compete with content.
+
+- **Aurora Brass** (`oklch(80% 0.13 84 / 0.06)`): Lamplight Gold at 6% alpha — a
+  warm glow anchored top-left.
+- **Aurora Indigo** (`oklch(60% 0.1 264 / 0.08)`): A cool indigo in the felt hue
+  family (264) at 8% alpha, balancing the warmth from the top-right.
 
 ### Named Rules
 
@@ -282,8 +296,8 @@ focus-visible, active, and disabled treatments.
   brighter gold (`oklch(85% 0.13 84)`).
 - **Ghost:** Transparent with a Hairline Strong border and Ink text; hover fills
   Felt Panel and shifts the border toward Ink Faint.
-- **Active:** Subtle physical press — `translateY(1px) scale(0.99)` on a spring
-  curve. **Disabled:** opacity 0.5, `not-allowed`.
+- **Active:** Subtle physical press — `translateY(1px) scale(0.99)` with a brisk
+  ease-out (no overshoot). **Disabled:** opacity 0.5, `not-allowed`.
 
 ### Chips
 
@@ -321,9 +335,10 @@ focus-visible, active, and disabled treatments.
 ### Recommendation Badge (signature)
 
 A pill that states the verdict tier in words **and** color **and** a leading dot —
-never color alone. Built with `color-mix`: a 15%-tone fill, a 45%-tone border, and
-a solid-tone dot + text. Four variants map to the signal palette: `--strong`,
-`--possible`, `--weak`, `--not`.
+never color alone. Built with `color-mix`: a 15%-tone fill, a 45%-tone border, a
+full-tone dot, and a label lightened toward ink (`color-mix(tone, white 35%)`) so
+it clears AA on the tinted fill. Four variants map to the signal palette:
+`--strong`, `--possible`, `--weak`, `--not`.
 
 ### Score Ring & Dimension Bars (signature)
 
@@ -353,8 +368,8 @@ makes a verdict read like a considered note, not a system message.
   keep resting shadows barely perceptible (The Felt-Layer Rule).
 - **Do** pair every verdict color with a word and/or a shape (the badge dot, the
   numeric score) so color is never the only signal — the WCAG 2.2 AA commitment.
-- **Do** verify Ink Faint (`oklch(58%)`) against its surface before using it for
-  anything a user must read; bump to Ink Muted if it's close to the 4.5:1 floor.
+- **Do** keep Ink Faint (`oklch(66%)`) as the floor for readable text; anything
+  fainter must be decorative only. Re-verify contrast if the felt surfaces change.
 - **Do** keep motion meaningful — value reveals (ring, bars) and state feedback —
   and ship a reduced-motion fallback for every animation.
 

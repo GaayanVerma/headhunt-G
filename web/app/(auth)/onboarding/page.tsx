@@ -2,7 +2,6 @@
 
 import type { CSSProperties } from "react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 const card: CSSProperties = { maxWidth: "28rem", margin: "var(--space-8) auto" };
@@ -15,7 +14,6 @@ function slugify(value: string): string {
 }
 
 export default function OnboardingPage() {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,8 +33,8 @@ export default function OnboardingPage() {
       return;
     }
     await authClient.organization.setActive({ organizationId: res.data.id });
-    router.push("/roles");
-    router.refresh();
+    // Hard navigation so the server sees the new active-org session immediately.
+    window.location.href = "/roles";
   }
 
   return (

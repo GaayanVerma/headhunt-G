@@ -1,34 +1,23 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui/Icon";
 import { authClient } from "@/lib/auth-client";
 
-const signOutStyle: CSSProperties = {
-  background: "transparent",
-  border: "none",
-  color: "var(--color-text-secondary)",
-  cursor: "pointer",
-  padding: "var(--space-2) var(--space-3)",
-  fontSize: "var(--text-sm)",
-  fontFamily: "inherit",
-};
-
+/** Sign-out control. Styled by the `.app-nav button` rule so it shares the
+ *  navigation link vocabulary instead of carrying one-off inline styles. */
 export function SessionMenu() {
-  const router = useRouter();
   const { data } = authClient.useSession();
   if (!data?.user) return null;
 
   return (
     <button
       type="button"
-      style={signOutStyle}
       onClick={async () => {
         await authClient.signOut();
-        router.push("/login");
-        router.refresh();
+        window.location.href = "/login";
       }}
     >
+      <Icon name="logout" />
       Sign out
     </button>
   );

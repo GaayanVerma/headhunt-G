@@ -4,19 +4,19 @@
 .app-header {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: var(--z-sticky);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-6);
   border-bottom: 1px solid var(--color-border);
-  background: oklch(15% 0.012 264 / 0.72);
+  background: color-mix(in oklch, var(--color-bg) 72%, transparent);
   backdrop-filter: blur(12px);
 }
 .brand {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2);
   font-family: var(--font-display);
   font-size: var(--text-lg);
@@ -32,14 +32,21 @@
   display: flex;
   gap: var(--space-1);
 }
-.app-nav a {
+.app-nav a,
+.app-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
+  border: none;
+  background: transparent;
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
   transition: color var(--duration-fast), background var(--duration-fast);
 }
-.app-nav a:hover {
+.app-nav a:hover,
+.app-nav button:hover {
   color: var(--color-text-primary);
   background: var(--color-surface-2);
 }
@@ -48,6 +55,21 @@
   max-width: var(--shell-max);
   margin: 0 auto;
   padding: var(--space-section) var(--space-6) var(--space-12);
+}
+
+/* ---- Auth shell (logged-out: sign-in / onboarding / invite) ------------ */
+.auth-main {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: var(--space-section) var(--space-6) var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.auth-brand {
+  align-self: flex-start;
+  margin-bottom: var(--space-2);
 }
 
 /* ---- Page head + breadcrumbs ------------------------------------------- */
@@ -103,7 +125,7 @@
   font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 0.01em;
-  transition: transform var(--duration-fast) var(--ease-spring),
+  transition: transform var(--duration-fast) var(--ease-out-expo),
     background var(--duration-fast), border-color var(--duration-fast);
 }
 .btn:active {
@@ -114,7 +136,7 @@
   color: var(--color-accent-ink);
 }
 .btn--primary:hover {
-  background: oklch(85% 0.13 84);
+  background: var(--color-accent-hover);
 }
 .btn--ghost {
   border-color: var(--color-border-strong);
@@ -147,6 +169,8 @@
   box-shadow: var(--shadow-1);
   transition: transform var(--duration-normal) var(--ease-out-expo),
     border-color var(--duration-normal), box-shadow var(--duration-normal);
+  animation: rise-in var(--duration-slow) var(--ease-out-expo) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * 45ms);
 }
 .role-card:hover {
   transform: translateY(-3px);
@@ -156,10 +180,10 @@
 .role-card:focus-within {
   border-color: var(--color-accent);
 }
-.role-card h3 {
+.role-card h2 {
   font-size: var(--text-lg);
 }
-.role-card h3 a::after {
+.role-card h2 a::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -192,6 +216,39 @@
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
   background: var(--color-surface-1);
+}
+
+/* ---- Motion: list entrance + loading spinner --------------------------- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border-radius: var(--radius-full);
+  border: 2px solid color-mix(in oklch, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  animation: spin 0.7s linear infinite;
+}
+/* The global reduced-motion rule zeroes duration but not delay; cut these
+   outright so staggered rows never flash hidden during their delay window. */
+@media (prefers-reduced-motion: reduce) {
+  .role-card,
+  .rank-body .rank-row {
+    animation: none;
+  }
+  .spinner {
+    animation-duration: 1.6s;
+  }
 }
 
 /* ---- Surfaces / panels -------------------------------------------------- */
@@ -240,7 +297,7 @@
 .input:focus-visible,
 .textarea:focus-visible {
   border-color: var(--color-accent);
-  box-shadow: none;
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-accent) 30%, transparent);
 }
 .textarea {
   resize: vertical;
@@ -291,6 +348,8 @@
 .rank-body .rank-row {
   border-bottom: 1px solid var(--color-border);
   transition: background var(--duration-fast);
+  animation: rise-in 0.45s var(--ease-out-expo) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * 35ms);
 }
 .rank-body .rank-row:last-child {
   border-bottom: none;
@@ -307,12 +366,20 @@
 .rank-pos.is-top {
   color: var(--color-accent);
 }
+.cand-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
 .cand-name {
   font-weight: 600;
+  line-height: var(--leading-snug);
 }
 .cand-head {
   font-size: var(--text-sm);
   color: var(--color-text-tertiary);
+  line-height: var(--leading-snug);
 }
 .score-cell {
   display: flex;
@@ -359,8 +426,10 @@
   background: var(--color-text-secondary);
   transition: transform var(--duration-slow) var(--ease-out-expo);
 }
-.link-view {
+.rank-action {
   justify-self: end;
+}
+.link-view {
   font-size: var(--text-sm);
   color: var(--color-accent);
   border-bottom: 1px solid transparent;
@@ -372,31 +441,73 @@
 @media (max-width: 52rem) {
   .rank-row {
     grid-template-columns: 2.5rem 1fr auto;
-    grid-template-areas: "pos name score" "pos head badge";
+    grid-template-areas: "pos cand score" "pos cand badge";
     row-gap: var(--space-1);
   }
   .rank-head,
-  .minibars,
-  .link-view {
+  .minibars {
     display: none;
   }
   .rank-pos {
     grid-area: pos;
   }
-  .cand-name {
-    grid-area: name;
-  }
-  .cand-head {
-    grid-area: head;
+  .cand-cell {
+    grid-area: cand;
   }
   .score-cell {
     grid-area: score;
+    justify-self: end;
   }
-  .rank-body .rank-row .rec-badge {
+  .rank-rec {
     grid-area: badge;
+    justify-self: end;
   }
+  /* The whole row becomes one tap target: the View link stretches to cover it
+     instead of being hidden, so candidates stay reachable on touch. The "View"
+     glyph is suppressed visually; its accessible name survives for SR/keyboard. */
   .rank-body .rank-row {
+    position: relative;
+    padding-right: var(--space-8);
     cursor: pointer;
+  }
+  .rank-action {
+    position: absolute;
+    inset: 0;
+  }
+  .link-view {
+    position: absolute;
+    inset: 0;
+    border: none;
+    font-size: 0;
+  }
+  .rank-body .rank-row::after {
+    content: "›";
+    position: absolute;
+    right: var(--space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-tertiary);
+    font-size: var(--text-xl);
+    line-height: 1;
+    pointer-events: none;
+  }
+}
+
+/* Touch devices get 44px minimum targets regardless of viewport width
+   (pointer, not screen size — covers touch laptops and tablets too). */
+@media (pointer: coarse) {
+  .app-nav a,
+  .app-nav button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .btn {
+    min-height: 2.75rem;
+  }
+  .filter-bar select,
+  .filter-bar input[type="number"] {
+    min-height: 2.75rem;
   }
 }
 
@@ -447,7 +558,9 @@
   white-space: nowrap;
   border: 1px solid color-mix(in oklch, var(--tone) 45%, transparent);
   background: color-mix(in oklch, var(--tone) 15%, transparent);
-  color: var(--tone);
+  /* Lighten the label toward ink so text clears AA on the tinted fill;
+     the full-tone dot below stays as the reinforcing signal. */
+  color: color-mix(in oklch, var(--tone), white 35%);
 }
 .rec-badge::before {
   content: "";
@@ -614,17 +727,17 @@
     grid-template-columns: 1fr 1fr;
   }
 }
-.sg-col h3 {
+.sg-col h2 {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   margin-bottom: var(--space-3);
 }
-.sg-col.is-strength h3 {
+.sg-col.is-strength h2 {
   color: var(--color-rec-strong);
 }
-.sg-col.is-gap h3 {
+.sg-col.is-gap h2 {
   color: var(--color-rec-weak);
 }
 .sg-col li {
@@ -724,7 +837,7 @@
   position: fixed;
   bottom: var(--space-6);
   left: 50%;
-  z-index: 50;
+  z-index: var(--z-toast);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -735,7 +848,7 @@
   box-shadow: var(--shadow-2);
   font-size: var(--text-sm);
   transform: translate(-50%, 0);
-  animation: toast-in var(--duration-normal) var(--ease-spring);
+  animation: toast-in var(--duration-normal) var(--ease-out-expo);
 }
 .toast::before {
   content: "";

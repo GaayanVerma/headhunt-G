@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import { RolesList, type RoleListItem } from "@/components/roles/RolesList";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getCurrentOrgId } from "@/lib/auth/session";
@@ -40,6 +41,7 @@ export default async function RolesPage() {
           </p>
         </div>
         <Link className="btn btn--primary" href="/roles/new">
+          <Icon name="plus" />
           New role
         </Link>
       </div>

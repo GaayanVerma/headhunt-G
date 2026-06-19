@@ -41,7 +41,7 @@ export function EvaluationDetail({
 
         <div className="sg-grid" style={sectionGap}>
           <section className="sg-col is-strength">
-            <h3>Strengths</h3>
+            <h2>Strengths</h2>
             {evaluation.strengths.length > 0 ? (
               <ul>
                 {evaluation.strengths.map((item, i) => (
@@ -53,7 +53,7 @@ export function EvaluationDetail({
             )}
           </section>
           <section className="sg-col is-gap">
-            <h3>Gaps</h3>
+            <h2>Gaps</h2>
             {evaluation.gaps.length > 0 ? (
               <ul>
                 {evaluation.gaps.map((item, i) => (

@@ -10,7 +10,6 @@ export function RecommendationBadge({
   return (
     <span
       className={`rec-badge ${toneClass}`}
-      role="status"
       aria-label={`Recommendation: ${label}`}
     >
       {label}
