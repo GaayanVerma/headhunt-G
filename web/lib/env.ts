@@ -7,12 +7,16 @@ import { z } from "zod";
  */
 const envSchema = z.object({
   AWS_REGION: z.string().min(1).default("us-east-1"),
+  // Set on Vercel (preview/prod) to assume the app role via OIDC; absent locally.
+  AWS_ROLE_ARN: z.string().min(1).optional(),
   AURORA_CLUSTER_ARN: z.string().min(1, "AURORA_CLUSTER_ARN is required"),
   AURORA_SECRET_ARN: z.string().min(1, "AURORA_SECRET_ARN is required"),
   AURORA_DATABASE: z.string().min(1).default("headhunt"),
-  BEDROCK_MODEL_ID: z.string().min(1, "BEDROCK_MODEL_ID is required"),
-  // Optional cheaper model (e.g. Haiku inference profile) for a pre-screen pass.
-  BEDROCK_PRESCREEN_MODEL_ID: z.string().min(1).optional(),
+  // Anthropic API via the Vercel AI SDK; ANTHROPIC_API_KEY authenticates @ai-sdk/anthropic.
+  ANTHROPIC_API_KEY: z.string().min(1, "ANTHROPIC_API_KEY is required"),
+  ANTHROPIC_MODEL: z.string().min(1).default("claude-sonnet-4-6"),
+  // Optional cheaper model (e.g. claude-haiku-4-5) for a pre-screen pass.
+  ANTHROPIC_PRESCREEN_MODEL: z.string().min(1).optional(),
 
   // Better Auth — AUTH_SECRET signs sessions; AUTH_URL is the base URL.
   AUTH_SECRET: z.string().min(1, "AUTH_SECRET is required"),

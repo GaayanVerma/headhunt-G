@@ -22,3 +22,8 @@ output "region" {
   description = "Region the cluster lives in."
   value       = var.region
 }
+
+output "app_role_arn" {
+  description = "IAM role ARN the Vercel app assumes via OIDC — set as AWS_ROLE_ARN in Vercel env."
+  value       = aws_iam_role.app.arn
+}

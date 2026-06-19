@@ -2,15 +2,33 @@ import { z } from "zod";
 import type { CandidateProfile } from "@/lib/domain/candidate";
 import {
   evaluationResultSchema,
+  RECOMMENDATIONS,
   type EvaluationResult,
 } from "@/lib/domain/evaluation";
 import type { RoleRequirements } from "@/lib/domain/role";
-import { env } from "@/lib/env";
-import { converseWithTool } from "./converseWithTool";
-import { EVALUATION_TOOL_SPEC, PRESCREEN_TOOL_SPEC } from "./evaluationTool";
+import { generateStructured } from "./generateStructured";
+import { model, prescreenModel } from "./provider";
 import { buildEvaluationMessages, buildPrescreenMessages } from "./prompt";
 
 const prescreenSchema = z.object({ proceed: z.boolean() });
+
+// Lenient schema for the model call: scores uncapped so `clampEvaluation` can
+// repair out-of-range values before strict validation, rather than forcing a retry.
+const lenientScore = z.number();
+const lenientEvaluationSchema = z.object({
+  overallScore: lenientScore,
+  recommendation: z.enum(RECOMMENDATIONS),
+  dimensionScores: z.object({
+    skills: lenientScore,
+    experience: lenientScore,
+    seniority: lenientScore,
+    domain: lenientScore,
+    education: lenientScore,
+  }),
+  strengths: z.array(z.string()),
+  gaps: z.array(z.string()),
+  rationale: z.string(),
+});
 
 function clamp(n: number): number {
   return Math.max(0, Math.min(100, Math.round(n)));
@@ -43,45 +61,39 @@ const PRESCREEN_REJECTION: EvaluationResult = {
 async function shouldProceed(
   role: RoleRequirements,
   candidate: CandidateProfile,
-  modelId: string,
 ): Promise<boolean> {
-  const { system, messages } = buildPrescreenMessages(role, candidate);
-  const { proceed } = await converseWithTool({
-    modelId,
-    system,
-    messages,
-    toolSpec: PRESCREEN_TOOL_SPEC,
+  if (!prescreenModel) return true;
+  const { system, prompt } = buildPrescreenMessages(role, candidate);
+  const { proceed } = await generateStructured({
+    model: prescreenModel,
     schema: prescreenSchema,
-    retries: 1,
+    system,
+    prompt,
   });
   return proceed;
 }
 
 /**
  * Evaluate a candidate against a role into a validated {@link EvaluationResult}.
- * Optionally runs a cheap pre-screen (when `BEDROCK_PRESCREEN_MODEL_ID` is set)
+ * Optionally runs a cheap pre-screen (when `ANTHROPIC_PRESCREEN_MODEL` is set)
  * that short-circuits clear non-matches before the full evaluation.
  */
 export async function evaluate(
   role: RoleRequirements,
   candidate: CandidateProfile,
 ): Promise<EvaluationResult> {
-  if (env.BEDROCK_PRESCREEN_MODEL_ID) {
-    const proceed = await shouldProceed(
-      role,
-      candidate,
-      env.BEDROCK_PRESCREEN_MODEL_ID,
-    );
+  if (prescreenModel) {
+    const proceed = await shouldProceed(role, candidate);
     if (!proceed) return PRESCREEN_REJECTION;
   }
 
-  const { system, messages } = buildEvaluationMessages(role, candidate);
-  return converseWithTool({
-    modelId: env.BEDROCK_MODEL_ID,
-    system,
-    messages,
-    toolSpec: EVALUATION_TOOL_SPEC,
+  const { system, prompt } = buildEvaluationMessages(role, candidate);
+  return generateStructured({
+    model,
     schema: evaluationResultSchema,
+    genSchema: lenientEvaluationSchema,
     normalize: clampEvaluation,
+    system,
+    prompt,
   });
 }

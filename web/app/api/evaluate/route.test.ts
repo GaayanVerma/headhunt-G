@@ -7,7 +7,7 @@ const h = vi.hoisted(() => ({
   upsert: vi.fn(),
   evaluate: vi.fn(),
 }));
-vi.mock("@/lib/env", () => ({ env: { BEDROCK_MODEL_ID: "test-model" } }));
+vi.mock("@/lib/env", () => ({ env: { ANTHROPIC_MODEL: "test-model" } }));
 vi.mock("@/lib/repositories/role", () => ({ findRoleById: h.findRoleById }));
 vi.mock("@/lib/repositories/candidate", () => ({
   findCandidateById: h.findCandidateById,

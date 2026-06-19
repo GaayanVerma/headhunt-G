@@ -25,6 +25,7 @@ async function run(sql) {
   return out.numberOfRecordsUpdated ?? 0;
 }
 
-const users = await run(`DELETE FROM "user" WHERE email LIKE 'e2e-%@example.com'`);
+// All smoke-test users use @example.com (a reserved test domain).
+const users = await run(`DELETE FROM "user" WHERE email LIKE '%@example.com'`);
 const orgs = await run(`DELETE FROM "organization" WHERE name = 'E2E Org'`);
 console.log(`Cleaned up ${users} E2E user(s) and ${orgs} E2E org(s).`);

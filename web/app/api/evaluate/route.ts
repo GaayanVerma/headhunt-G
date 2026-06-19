@@ -13,7 +13,8 @@ import { findRoleById } from "@/lib/repositories/role";
 // unpdf/Bedrock need the Node runtime; evaluation can take longer than the
 // default function timeout, especially on an Aurora cold start.
 export const runtime = "nodejs";
-export const maxDuration = 60;
+// 5 min — the Hobby+Fluid ceiling; Sonnet structured calls can run 15–25s each.
+export const maxDuration = 300;
 
 const bodySchema = z.object({
   roleId: z.uuid(),
@@ -82,7 +83,7 @@ export async function POST(request: Request): Promise<Response> {
       roleId,
       candidateId,
       result,
-      model: env.BEDROCK_MODEL_ID,
+      model: env.ANTHROPIC_MODEL,
     });
     return Response.json(row, { status: 200 });
   } catch (err) {

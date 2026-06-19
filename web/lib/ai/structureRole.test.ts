@@ -1,27 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { send } = vi.hoisted(() => ({ send: vi.fn() }));
+const { generateText } = vi.hoisted(() => ({ generateText: vi.fn() }));
+vi.mock("ai", () => ({ generateText, Output: { object: (c: unknown) => c } }));
+vi.mock("@ai-sdk/anthropic", () => ({ anthropic: () => ({}) }));
 vi.mock("@/lib/env", () => ({
-  env: { BEDROCK_MODEL_ID: "test-model", AWS_REGION: "us-east-1" },
+  env: { ANTHROPIC_MODEL: "test-model", ANTHROPIC_API_KEY: "k" },
 }));
-vi.mock("@/lib/ai/bedrockClient", () => ({ bedrockClient: { send } }));
 
 import { RoleStructuringError } from "./errors";
 import { structureRole } from "./structureRole";
-
-const reply = (text: string) => ({
-  output: { message: { content: [{ text }] } },
-});
+import { buildStructureRoleMessages } from "./prompts/structureRole";
 
 describe("structureRole", () => {
-  beforeEach(() => {
-    send.mockReset();
-  });
+  beforeEach(() => generateText.mockReset());
 
   it("returns RoleRequirements for a valid response and applies array defaults", async () => {
-    send.mockResolvedValueOnce(
-      reply(JSON.stringify({ title: "Backend Engineer", mustHaveSkills: ["Go"] })),
-    );
+    generateText.mockResolvedValueOnce({
+      output: { title: "Backend Engineer", mustHaveSkills: ["Go"] },
+    });
 
     const requirements = await structureRole("We need a Go backend engineer.");
 
@@ -29,26 +25,26 @@ describe("structureRole", () => {
     expect(requirements.mustHaveSkills).toEqual(["Go"]);
     expect(requirements.niceToHaveSkills).toEqual([]);
     expect(requirements.domains).toEqual([]);
-    expect(send).toHaveBeenCalledTimes(1);
   });
 
-  it("retries when the first reply is invalid JSON and succeeds on the second", async () => {
-    send
-      .mockResolvedValueOnce(reply("not json"))
-      .mockResolvedValueOnce(reply(JSON.stringify({ title: "PM" })));
+  it("throws RoleStructuringError when the response is missing the required title", async () => {
+    generateText.mockResolvedValueOnce({ output: { mustHaveSkills: [] } });
 
-    const requirements = await structureRole("...");
-
-    expect(requirements.title).toBe("PM");
-    expect(send).toHaveBeenCalledTimes(2);
+    await expect(structureRole("...")).rejects.toBeInstanceOf(RoleStructuringError);
   });
 
-  it("throws RoleStructuringError when the response never has a title", async () => {
-    send.mockResolvedValue(reply(JSON.stringify({ mustHaveSkills: [] })));
+  it("throws RoleStructuringError when generation fails outright", async () => {
+    generateText.mockRejectedValueOnce(new Error("no object generated"));
 
-    await expect(structureRole("...")).rejects.toBeInstanceOf(
-      RoleStructuringError,
-    );
-    expect(send).toHaveBeenCalledTimes(3);
+    await expect(structureRole("...")).rejects.toBeInstanceOf(RoleStructuringError);
+  });
+
+  it("wraps the raw JD in a <job_description> tag and carries the extraction rules", () => {
+    const { system, prompt } = buildStructureRoleMessages("RAW_JD_XYZ");
+
+    expect(prompt).toContain("<job_description>");
+    expect(prompt).toContain("RAW_JD_XYZ");
+    expect(system.toLowerCase()).toContain("minyearsexperience");
+    expect(system).toContain("structured record");
   });
 });

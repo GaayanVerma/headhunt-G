@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { send } = vi.hoisted(() => ({ send: vi.fn() }));
+const { generateText } = vi.hoisted(() => ({ generateText: vi.fn() }));
+vi.mock("ai", () => ({ generateText, Output: { object: (c: unknown) => c } }));
+vi.mock("@ai-sdk/anthropic", () => ({ anthropic: () => ({}) }));
 vi.mock("@/lib/env", () => ({
-  env: { BEDROCK_MODEL_ID: "test-model", AWS_REGION: "us-east-1" },
+  env: { ANTHROPIC_MODEL: "test-model", ANTHROPIC_API_KEY: "k" },
 }));
-vi.mock("@/lib/ai/bedrockClient", () => ({ bedrockClient: { send } }));
 
 import { EvaluationEngineError } from "./errors";
 import { evaluate } from "./evaluate";
@@ -19,17 +20,6 @@ const role = {
 };
 const candidate = { skills: ["Go"], experiences: [], education: [] };
 
-function toolReply(input: unknown) {
-  return {
-    stopReason: "tool_use",
-    output: {
-      message: {
-        content: [{ toolUse: { toolUseId: "t1", name: "submit_evaluation", input } }],
-      },
-    },
-  };
-}
-
 const validResult = {
   overallScore: 82,
   recommendation: "strong_match",
@@ -40,53 +30,26 @@ const validResult = {
 };
 
 describe("evaluate", () => {
-  beforeEach(() => send.mockReset());
+  beforeEach(() => generateText.mockReset());
 
-  it("returns an EvaluationResult for a valid tool response", async () => {
-    send.mockResolvedValueOnce(toolReply(validResult));
+  it("returns an EvaluationResult for a valid model response", async () => {
+    generateText.mockResolvedValueOnce({ output: validResult });
 
     const result = await evaluate(role, candidate);
 
     expect(result.overallScore).toBe(82);
     expect(result.recommendation).toBe("strong_match");
-    expect(send).toHaveBeenCalledTimes(1);
-  });
-
-  it("retries on a schema mismatch and succeeds on the next attempt", async () => {
-    const missingScore = {
-      recommendation: "strong_match",
-      dimensionScores: validResult.dimensionScores,
-      strengths: validResult.strengths,
-      gaps: validResult.gaps,
-      rationale: validResult.rationale,
-    };
-    send
-      .mockResolvedValueOnce(toolReply(missingScore))
-      .mockResolvedValueOnce(toolReply(validResult));
-
-    const result = await evaluate(role, candidate);
-
-    expect(result.overallScore).toBe(82);
-    expect(send).toHaveBeenCalledTimes(2);
-  });
-
-  it("throws EvaluationEngineError after exhausting retries", async () => {
-    send.mockResolvedValue(toolReply({ recommendation: "strong_match" }));
-
-    await expect(evaluate(role, candidate)).rejects.toBeInstanceOf(
-      EvaluationEngineError,
-    );
-    expect(send).toHaveBeenCalledTimes(4); // initial attempt + 3 retries
+    expect(generateText).toHaveBeenCalledTimes(1);
   });
 
   it("clamps out-of-range scores into [0, 100]", async () => {
-    send.mockResolvedValueOnce(
-      toolReply({
+    generateText.mockResolvedValueOnce({
+      output: {
         ...validResult,
         overallScore: 150,
         dimensionScores: { ...validResult.dimensionScores, skills: 120 },
-      }),
-    );
+      },
+    });
 
     const result = await evaluate(role, candidate);
 
@@ -94,11 +57,26 @@ describe("evaluate", () => {
     expect(result.dimensionScores.skills).toBe(100);
   });
 
+  it("throws EvaluationEngineError when the model output fails validation", async () => {
+    generateText.mockResolvedValueOnce({ output: { recommendation: "strong_match" } });
+
+    await expect(evaluate(role, candidate)).rejects.toBeInstanceOf(
+      EvaluationEngineError,
+    );
+  });
+
+  it("throws EvaluationEngineError when generation fails outright", async () => {
+    generateText.mockRejectedValueOnce(new Error("no object generated"));
+
+    await expect(evaluate(role, candidate)).rejects.toBeInstanceOf(
+      EvaluationEngineError,
+    );
+  });
+
   it("includes the fairness guardrail in the system prompt", () => {
     const { system } = buildEvaluationMessages(role, candidate);
-    const text = system.map((b) => ("text" in b ? b.text : "")).join("\n");
 
-    expect(text).toContain(FAIRNESS_GUARDRAIL);
-    expect(text).toContain("decision-support tool only");
+    expect(system).toContain(FAIRNESS_GUARDRAIL);
+    expect(system).toContain("decision-support tool only");
   });
 });

@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { send } = vi.hoisted(() => ({ send: vi.fn() }));
+const { generateText } = vi.hoisted(() => ({ generateText: vi.fn() }));
+vi.mock("ai", () => ({ generateText, Output: { object: (c: unknown) => c } }));
+vi.mock("@ai-sdk/anthropic", () => ({ anthropic: () => ({}) }));
 vi.mock("@/lib/env", () => ({
   env: {
-    BEDROCK_MODEL_ID: "test-model",
-    BEDROCK_PRESCREEN_MODEL_ID: "test-haiku",
-    AWS_REGION: "us-east-1",
+    ANTHROPIC_MODEL: "test-model",
+    ANTHROPIC_PRESCREEN_MODEL: "test-haiku",
+    ANTHROPIC_API_KEY: "k",
   },
 }));
-vi.mock("@/lib/ai/bedrockClient", () => ({ bedrockClient: { send } }));
 
 import { evaluate } from "./evaluate";
 
@@ -21,13 +22,6 @@ const role = {
 };
 const candidate = { skills: ["Go"], experiences: [], education: [] };
 
-function toolReply(name: string, input: unknown) {
-  return {
-    stopReason: "tool_use",
-    output: { message: { content: [{ toolUse: { toolUseId: "t1", name, input } }] } },
-  };
-}
-
 const validResult = {
   overallScore: 82,
   recommendation: "strong_match",
@@ -38,26 +32,26 @@ const validResult = {
 };
 
 describe("evaluate with pre-screen", () => {
-  beforeEach(() => send.mockReset());
+  beforeEach(() => generateText.mockReset());
 
   it("skips the full evaluation when the pre-screen rejects", async () => {
-    send.mockResolvedValueOnce(toolReply("submit_prescreen", { proceed: false }));
+    generateText.mockResolvedValueOnce({ output: { proceed: false } });
 
     const result = await evaluate(role, candidate);
 
     expect(result.recommendation).toBe("not_a_match");
     expect(result.overallScore).toBe(0);
-    expect(send).toHaveBeenCalledTimes(1); // only the pre-screen call ran
+    expect(generateText).toHaveBeenCalledTimes(1); // only the pre-screen call ran
   });
 
   it("runs the full evaluation when the pre-screen passes", async () => {
-    send
-      .mockResolvedValueOnce(toolReply("submit_prescreen", { proceed: true }))
-      .mockResolvedValueOnce(toolReply("submit_evaluation", validResult));
+    generateText
+      .mockResolvedValueOnce({ output: { proceed: true } })
+      .mockResolvedValueOnce({ output: validResult });
 
     const result = await evaluate(role, candidate);
 
     expect(result.overallScore).toBe(82);
-    expect(send).toHaveBeenCalledTimes(2);
+    expect(generateText).toHaveBeenCalledTimes(2);
   });
 });

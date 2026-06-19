@@ -8,7 +8,7 @@ const h = vi.hoisted(() => ({
   evaluate: vi.fn(),
   extractTextFromPdf: vi.fn(),
 }));
-vi.mock("@/lib/env", () => ({ env: { BEDROCK_MODEL_ID: "test-model" } }));
+vi.mock("@/lib/env", () => ({ env: { ANTHROPIC_MODEL: "test-model" } }));
 vi.mock("@/lib/auth/session", () => ({
   getCurrentOrgId: vi.fn(async () => "00000000-0000-4000-8000-0000000000aa"),
 }));

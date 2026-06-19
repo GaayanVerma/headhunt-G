@@ -45,3 +45,17 @@ variable "seconds_until_auto_pause" {
   type        = number
   default     = 3600
 }
+
+# --- Vercel OIDC federation ---------------------------------------------
+
+variable "vercel_team_slug" {
+  description = "Vercel team slug — the path segment in your team URL (used in the OIDC issuer + sub claim)."
+  type        = string
+  default     = "gokukuns-projects"
+}
+
+variable "vercel_project_name" {
+  description = "Vercel project name the deployed app runs as (scopes which project may assume the AWS role)."
+  type        = string
+  default     = "headhunt"
+}

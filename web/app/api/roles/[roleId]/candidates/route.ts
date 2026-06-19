@@ -13,7 +13,8 @@ import { findRoleById } from "@/lib/repositories/role";
 import { candidateTextSchema, MAX_UPLOAD_BYTES } from "@/lib/validation/forms";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+// 5 min — the Hobby+Fluid ceiling; this route makes two Sonnet calls (normalize + evaluate).
+export const maxDuration = 300;
 
 function json(body: unknown, status: number): Response {
   return Response.json(body, { status });
@@ -84,7 +85,7 @@ export async function POST(
       roleId,
       candidateId: candidate.id,
       result,
-      model: env.BEDROCK_MODEL_ID,
+      model: env.ANTHROPIC_MODEL,
     });
     return json(
       { success: true, data: { candidateId: candidate.id, evaluationId: evaluation.id } },

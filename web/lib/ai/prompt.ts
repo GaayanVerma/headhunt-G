@@ -1,4 +1,3 @@
-import type { Message, SystemContentBlock } from "@aws-sdk/client-bedrock-runtime";
 import type { CandidateProfile } from "@/lib/domain/candidate";
 import type { RoleRequirements } from "@/lib/domain/role";
 
@@ -70,36 +69,30 @@ function formatCandidate(candidate: CandidateProfile): string {
 export function buildEvaluationMessages(
   role: RoleRequirements,
   candidate: CandidateProfile,
-): { system: SystemContentBlock[]; messages: Message[] } {
+): { system: string; prompt: string } {
   const system = `You are a structured candidate evaluator assisting a recruiter. Score how well the candidate matches the role on five dimensions — skills, experience, seniority, domain, education — each an integer 0–100, then give an overall integer score 0–100 and a recommendation tier (strong_match, possible_match, weak_match, not_a_match). Base every score only on the role requirements and candidate evidence below; do not reward or penalise missing optional information beyond what it implies about fit.
 
 ${FAIRNESS_GUARDRAIL}
 
-Submit your verdict by calling the submit_evaluation tool exactly once.`;
+Return your verdict as the structured object.`;
 
-  const user = `Evaluate this candidate against this role.\n\n# Role\n${formatRole(role)}\n\n# Candidate\n${formatCandidate(candidate)}`;
+  const prompt = `Evaluate this candidate against this role.\n\n# Role\n${formatRole(role)}\n\n# Candidate\n${formatCandidate(candidate)}`;
 
-  return {
-    system: [{ text: system }],
-    messages: [{ role: "user", content: [{ text: user }] }],
-  };
+  return { system, prompt };
 }
 
 /** Build the lightweight system + user messages for the cheap pre-screen pass. */
 export function buildPrescreenMessages(
   role: RoleRequirements,
   candidate: CandidateProfile,
-): { system: SystemContentBlock[]; messages: Message[] } {
+): { system: string; prompt: string } {
   const system = `You are a fast recruiting pre-screen. Decide only whether this candidate is plausibly worth a full evaluation for the role. Set proceed=false ONLY when the candidate is clearly in the wrong field or clearly lacks the core requirements; when in doubt, set proceed=true.
 
 ${FAIRNESS_GUARDRAIL}
 
-Call the submit_prescreen tool exactly once.`;
+Return your decision as the structured object.`;
 
-  const user = `# Role\n${formatRole(role)}\n\n# Candidate\n${formatCandidate(candidate)}`;
+  const prompt = `# Role\n${formatRole(role)}\n\n# Candidate\n${formatCandidate(candidate)}`;
 
-  return {
-    system: [{ text: system }],
-    messages: [{ role: "user", content: [{ text: user }] }],
-  };
+  return { system, prompt };
 }

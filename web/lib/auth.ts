@@ -7,6 +7,17 @@ import { db } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
 import { env } from "@/lib/env";
 
+// Origins allowed for state-changing POSTs (sign-in, org create, invites).
+// On Vercel the deployment URL is dynamic, so trust both the per-deploy URL and
+// the stable production URL in addition to an explicitly configured AUTH_URL.
+const vercelUrl = process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`;
+const vercelProdUrl =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL &&
+  `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+const trustedOrigins = [env.AUTH_URL, vercelProdUrl, vercelUrl].filter(
+  (origin): origin is string => Boolean(origin),
+);
+
 /**
  * Better Auth — owns users, sessions, and (via the organization plugin)
  * orgs/members/invitations, all in Aurora through the Drizzle adapter. The RDS
@@ -14,8 +25,9 @@ import { env } from "@/lib/env";
  * (Better Auth executes operations sequentially when `transaction` is false).
  */
 export const auth = betterAuth({
-  baseURL: env.AUTH_URL,
+  baseURL: env.AUTH_URL ?? vercelProdUrl ?? vercelUrl,
   secret: env.AUTH_SECRET,
+  trustedOrigins,
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: { enabled: true },
   databaseHooks: {

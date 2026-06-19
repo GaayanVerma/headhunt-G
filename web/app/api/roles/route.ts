@@ -5,7 +5,8 @@ import { createRole } from "@/lib/repositories/role";
 import { createRoleSchema } from "@/lib/validation/forms";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+// 5 min — the Hobby+Fluid ceiling; structureRole is one Sonnet call.
+export const maxDuration = 300;
 
 function json(body: unknown, status: number): Response {
   return Response.json(body, { status });
