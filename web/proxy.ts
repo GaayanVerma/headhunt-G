@@ -1,0 +1,69 @@
+import { getSessionCookie } from "better-auth/cookies";
+import { NextResponse, type NextRequest } from "next/server";
+import { checkRateLimit, clientKeyFromHeaders } from "@/lib/rate-limit";
+
+/**
+ * Auth gate (optimistic cookie check — Better Auth's recommended edge pattern)
+ * + per-request nonce CSP + a rate limit on the AI invoke path. Pages redirect to
+ * /login; API requests get 401 JSON. The active-org → /onboarding gate is enforced
+ * server-side in getCurrentOrgId().
+ */
+export function proxy(request: NextRequest): NextResponse {
+  const { pathname } = request.nextUrl;
+  const isPublic =
+    pathname === "/login" ||
+    pathname.startsWith("/accept-invitation") ||
+    pathname.startsWith("/api/auth");
+  const isApi = pathname.startsWith("/api/") && !pathname.startsWith("/api/auth");
+
+  if (!isPublic && !getSessionCookie(request)) {
+    if (isApi) {
+      return NextResponse.json(
+        { success: false, error: "Not authenticated." },
+        { status: 401 },
+      );
+    }
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+
+  // Guard the expensive Bedrock path: cap requests per client per window.
+  if (pathname.startsWith("/api/evaluate")) {
+    const { allowed, retryAfterSeconds } = checkRateLimit(
+      clientKeyFromHeaders(request.headers),
+      Date.now(),
+    );
+    if (!allowed) {
+      return NextResponse.json(
+        { success: false, error: "Rate limit exceeded. Try again shortly." },
+        { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } },
+      );
+    }
+  }
+
+  const nonce = btoa(crypto.randomUUID());
+  const csp = [
+    `default-src 'self'`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    `style-src 'self' 'unsafe-inline'`,
+    `img-src 'self' data: blob:`,
+    `font-src 'self'`,
+    `connect-src 'self'`,
+    `object-src 'none'`,
+    `base-uri 'self'`,
+    `form-action 'self'`,
+    `frame-ancestors 'none'`,
+    `upgrade-insecure-requests`,
+  ].join("; ");
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};

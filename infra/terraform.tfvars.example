@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars (gitignored) and uncomment lines to override defaults.
+
+# region          = "us-east-1"
+# project         = "headhunt"
+# environment     = "dev"
+# db_name         = "headhunt"
+# master_username = "headhunt_admin"
+
+# Scale-to-zero by default (min_capacity = 0, auto-pause after the seconds below).
+# For a warm cluster with no cold-start latency, set min_capacity = 0.5.
+# min_capacity             = 0
+# max_capacity             = 2
+# seconds_until_auto_pause = 3600
