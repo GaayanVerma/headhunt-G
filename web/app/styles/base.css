@@ -1,4 +1,4 @@
-/* Base reset + element defaults + accessibility primitives. */
+/* Base reset + element defaults + accessibility primitives — Fidelity (light). */
 
 *,
 *::before,
@@ -24,20 +24,17 @@ body {
   line-height: var(--leading-normal);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* Subtle atmosphere: a single soft brass aurora top-left, never flat. */
-  background-image:
-    radial-gradient(60rem 40rem at 12% -10%, oklch(80% 0.13 84 / 0.06), transparent 60%),
-    radial-gradient(50rem 40rem at 110% 0%, oklch(60% 0.1 264 / 0.08), transparent 55%);
-  background-attachment: fixed;
 }
 
+/* Display headings — condensed gothic, uppercase, tight. */
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 700;
   line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -74,21 +71,19 @@ svg {
 }
 
 ::selection {
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
+  background: var(--color-text-primary);
+  color: var(--color-bg);
 }
 
 :focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
-  border-radius: var(--radius-sm);
 }
 
-/* Tabular, lining numerals everywhere numbers carry meaning. */
+/* Tabular, lining numerals for inline data (counts use the display face). */
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums lining-nums;
-  letter-spacing: -0.01em;
 }
 
 .sr-only {
@@ -107,12 +102,14 @@ svg {
   position: fixed;
   top: var(--space-3);
   left: var(--space-3);
-  z-index: 100;
+  z-index: var(--z-skip-link, 300);
   padding: var(--space-2) var(--space-4);
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-  border-radius: var(--radius-sm);
-  font-weight: 600;
+  background: var(--color-text-primary);
+  color: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   transform: translateY(-150%);
   transition: transform var(--duration-fast) var(--ease-out-expo);
 }

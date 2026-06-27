@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Icon } from "@/components/ui/Icon";
 
 export function CandidateUploadForm({ roleId }: { roleId: string }) {
   const router = useRouter();
@@ -81,7 +82,17 @@ export function CandidateUploadForm({ roleId }: { roleId: string }) {
 
       <div className="form-actions">
         <button type="submit" className="btn btn--primary" disabled={busy}>
-          {busy ? "Evaluating…" : "Upload and evaluate"}
+          {busy ? (
+            <>
+              <span className="spinner" aria-hidden="true" />
+              Evaluating…
+            </>
+          ) : (
+            <>
+              <Icon name="upload" />
+              Upload and evaluate
+            </>
+          )}
         </button>
         {busy ? (
           <span className="muted" aria-live="polite">

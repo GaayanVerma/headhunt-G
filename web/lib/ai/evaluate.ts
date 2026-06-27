@@ -5,6 +5,7 @@ import {
   RECOMMENDATIONS,
   type EvaluationResult,
 } from "@/lib/domain/evaluation";
+import { READINESS_DIMENSIONS } from "@/lib/domain/profile";
 import type { RoleRequirements } from "@/lib/domain/role";
 import { generateStructured } from "./generateStructured";
 import { model, prescreenModel } from "./provider";
@@ -18,16 +19,14 @@ const lenientScore = z.number();
 const lenientEvaluationSchema = z.object({
   overallScore: lenientScore,
   recommendation: z.enum(RECOMMENDATIONS),
-  dimensionScores: z.object({
-    skills: lenientScore,
-    experience: lenientScore,
-    seniority: lenientScore,
-    domain: lenientScore,
-    education: lenientScore,
-  }),
-  strengths: z.array(z.string()),
-  gaps: z.array(z.string()),
-  rationale: z.string(),
+  readiness: z.array(
+    z.object({
+      dimension: z.enum(READINESS_DIMENSIONS),
+      score: lenientScore,
+      summary: z.string(),
+      evidence: z.array(z.string()).default([]),
+    }),
+  ),
 });
 
 function clamp(n: number): number {
@@ -40,11 +39,12 @@ function clampEvaluation(raw: unknown): unknown {
   const r = raw as Record<string, unknown>;
   const out: Record<string, unknown> = { ...r };
   if (typeof r.overallScore === "number") out.overallScore = clamp(r.overallScore);
-  if (r.dimensionScores && typeof r.dimensionScores === "object") {
-    const ds = r.dimensionScores as Record<string, unknown>;
-    out.dimensionScores = Object.fromEntries(
-      Object.entries(ds).map(([k, v]) => [k, typeof v === "number" ? clamp(v) : v]),
-    );
+  if (Array.isArray(r.readiness)) {
+    out.readiness = r.readiness.map((d) => {
+      if (!d || typeof d !== "object") return d;
+      const dim = d as Record<string, unknown>;
+      return typeof dim.score === "number" ? { ...dim, score: clamp(dim.score) } : dim;
+    });
   }
   return out;
 }
@@ -52,10 +52,12 @@ function clampEvaluation(raw: unknown): unknown {
 const PRESCREEN_REJECTION: EvaluationResult = {
   overallScore: 0,
   recommendation: "not_a_match",
-  dimensionScores: { skills: 0, experience: 0, seniority: 0, domain: 0, education: 0 },
-  strengths: [],
-  gaps: ["Pre-screen: clearly outside role requirements."],
-  rationale: "Pre-screen: clearly outside role requirements.",
+  readiness: READINESS_DIMENSIONS.map((dimension) => ({
+    dimension,
+    score: 0,
+    summary: "Pre-screen: clearly outside role requirements.",
+    evidence: [],
+  })),
 };
 
 async function shouldProceed(
@@ -74,9 +76,10 @@ async function shouldProceed(
 }
 
 /**
- * Evaluate a candidate against a role into a validated {@link EvaluationResult}.
- * Optionally runs a cheap pre-screen (when `ANTHROPIC_PRESCREEN_MODEL` is set)
- * that short-circuits clear non-matches before the full evaluation.
+ * Evaluate a candidate against a role into a validated {@link EvaluationResult}
+ * (overall readiness + the four startup-readiness dimensions). Optionally runs a
+ * cheap pre-screen (when `ANTHROPIC_PRESCREEN_MODEL` is set) that short-circuits
+ * clear non-matches before the full evaluation.
  */
 export async function evaluate(
   role: RoleRequirements,

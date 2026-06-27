@@ -14,7 +14,7 @@ import { buildNormalizeCandidateMessages } from "./prompts/normalizeCandidate";
 const validProfile = {
   name: "Ada Okonkwo",
   headline: "Staff Engineer",
-  skills: ["Go", "PostgreSQL"],
+  skillGroups: [{ label: "Languages", skills: ["Go", "PostgreSQL"] }],
   experiences: [{ title: "Staff Engineer", company: "Acme" }],
   education: [{ school: "MIT" }],
 };
@@ -28,7 +28,7 @@ describe("normalizeCandidate", () => {
     const profile = await normalizeCandidate("Ada Okonkwo — Staff Engineer");
 
     expect(profile.name).toBe("Ada Okonkwo");
-    expect(profile.skills).toEqual(["Go", "PostgreSQL"]);
+    expect(profile.skillGroups[0].skills).toEqual(["Go", "PostgreSQL"]);
   });
 
   it("applies array defaults for a sparse profile", async () => {
@@ -36,13 +36,13 @@ describe("normalizeCandidate", () => {
 
     const profile = await normalizeCandidate("...");
 
-    expect(profile.skills).toEqual([]);
+    expect(profile.skillGroups).toEqual([]);
     expect(profile.experiences).toEqual([]);
     expect(profile.education).toEqual([]);
   });
 
   it("throws CandidateNormalizationError when the output fails validation", async () => {
-    generateText.mockResolvedValueOnce({ output: { skills: "not-an-array" } });
+    generateText.mockResolvedValueOnce({ output: { skillGroups: "not-an-array" } });
 
     await expect(normalizeCandidate("...")).rejects.toBeInstanceOf(
       CandidateNormalizationError,

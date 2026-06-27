@@ -3,14 +3,13 @@
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 const card: CSSProperties = { maxWidth: "28rem", margin: "var(--space-8) auto" };
 
 export default function AcceptInvitationPage() {
   const params = useParams<{ id: string }>();
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,8 +29,7 @@ export default function AcceptInvitationPage() {
     }
     const orgId = res.data.invitation?.organizationId;
     if (orgId) await authClient.organization.setActive({ organizationId: orgId });
-    router.push("/roles");
-    router.refresh();
+    window.location.href = "/roles";
   }
 
   return (

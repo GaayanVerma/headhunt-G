@@ -1,2 +1,5 @@
 # Design tooling working dir (cache + local config)
 .impeccable/
+
+# macOS
+.DS_Store

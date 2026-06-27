@@ -1,33 +1,42 @@
 import type { Metadata } from "next";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
-import { SessionMenu } from "@/components/ui/SessionMenu";
+import { Barlow_Condensed, DM_Mono, DM_Sans } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Display — heavy condensed gothic masthead, always uppercase.
+const barlow = Barlow_Condensed({
+  variable: "--font-barlow",
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  display: "swap",
+});
+
+// Body — neutral humanist sans.
+const dmSans = DM_Sans({
+  variable: "--font-dmsans",
   subsets: ["latin"],
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Labels / meta / status — typed field-report mono.
+const dmMono = DM_Mono({
+  variable: "--font-dmmono",
   subsets: ["latin"],
-  display: "swap",
-});
-
-// Editorial display face — the "luxury" voice for titles and figures.
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: { default: "HeadHunt — candidate evaluation", template: "%s · HeadHunt" },
+  title: {
+    default: "HeadHunt Fidelity — candidate intelligence",
+    template: "%s · HeadHunt Fidelity",
+  },
   description:
-    "Paste a role, add candidates, and let Claude score the match. A recruiter's decision-support desk.",
+    "Understand a candidate in three minutes. Founder-facing candidate intelligence — career trajectory, proof of work, and startup-readiness signals, each backed by evidence.",
 };
+
+// Per-request render so the nonce CSP can inject matching nonces. Cascades to
+// every route group below.
+export const dynamic = "force-dynamic";
 
 export default function RootLayout({
   children,
@@ -35,29 +44,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable}`}
+      className={`${barlow.variable} ${dmSans.variable} ${dmMono.variable}`}
     >
       <body>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <header className="app-header">
-          <Link href="/roles" className="brand" aria-label="HeadHunt home">
-            <span className="brand-mark">◆</span>
-            <span>
-              Head<b>Hunt</b>
-            </span>
-          </Link>
-          <nav className="app-nav" aria-label="Recruiter navigation">
-            <Link href="/roles">Roles</Link>
-            <Link href="/roles/new">New role</Link>
-            <Link href="/settings/members">Team</Link>
-            <SessionMenu />
-          </nav>
-        </header>
-        <main id="main" className="app-main">
-          {children}
-        </main>
+        {children}
       </body>
     </html>
   );

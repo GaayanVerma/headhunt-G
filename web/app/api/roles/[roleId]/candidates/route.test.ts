@@ -12,7 +12,10 @@ vi.mock("@/lib/env", () => ({ env: { ANTHROPIC_MODEL: "test-model" } }));
 vi.mock("@/lib/auth/session", () => ({
   getCurrentOrgId: vi.fn(async () => "00000000-0000-4000-8000-0000000000aa"),
 }));
-vi.mock("@/lib/repositories/role", () => ({ findRoleById: h.findRoleById }));
+vi.mock("@/lib/repositories/role", () => ({
+  findRoleById: h.findRoleById,
+  roleRequirementsFromRow: (r: unknown) => r,
+}));
 vi.mock("@/lib/repositories/candidate", () => ({ createCandidate: h.createCandidate }));
 vi.mock("@/lib/repositories/evaluation", () => ({ upsertEvaluation: h.upsert }));
 vi.mock("@/lib/ai/normalizeCandidate", () => ({ normalizeCandidate: h.normalize }));
@@ -56,12 +59,6 @@ describe("POST /api/roles/[roleId]/candidates", () => {
     expect(res.status).toBe(404);
   });
 
-  it("422s when the role has no structured requirements", async () => {
-    h.findRoleById.mockResolvedValueOnce({ id: ROLE_ID, requirements: null });
-    const res = await postForm(textForm("profile text"));
-    expect(res.status).toBe(422);
-  });
-
   it("400s when the body is not multipart form data", async () => {
     h.findRoleById.mockResolvedValueOnce(ROLE);
     const request = new Request(`http://localhost/api/roles/${ROLE_ID}/candidates`, {
@@ -82,7 +79,7 @@ describe("POST /api/roles/[roleId]/candidates", () => {
   it("creates candidate + evaluation from pasted text with 201", async () => {
     h.findRoleById.mockResolvedValueOnce(ROLE);
     h.normalize.mockResolvedValueOnce(PROFILE);
-    h.createCandidate.mockResolvedValueOnce({ id: "cand-1" });
+    h.createCandidate.mockResolvedValueOnce({ candidate: { id: "cand-1" } });
     h.evaluate.mockResolvedValueOnce(RESULT);
     h.upsert.mockResolvedValueOnce({ id: "eval-1" });
 
@@ -103,7 +100,7 @@ describe("POST /api/roles/[roleId]/candidates", () => {
     h.findRoleById.mockResolvedValueOnce(ROLE);
     h.extractTextFromPdf.mockResolvedValueOnce("extracted pdf text");
     h.normalize.mockResolvedValueOnce(PROFILE);
-    h.createCandidate.mockResolvedValueOnce({ id: "cand-2" });
+    h.createCandidate.mockResolvedValueOnce({ candidate: { id: "cand-2" } });
     h.evaluate.mockResolvedValueOnce(RESULT);
     h.upsert.mockResolvedValueOnce({ id: "eval-2" });
 
@@ -136,7 +133,7 @@ describe("POST /api/roles/[roleId]/candidates", () => {
   it("500s when evaluation fails", async () => {
     h.findRoleById.mockResolvedValueOnce(ROLE);
     h.normalize.mockResolvedValueOnce(PROFILE);
-    h.createCandidate.mockResolvedValueOnce({ id: "cand-3" });
+    h.createCandidate.mockResolvedValueOnce({ candidate: { id: "cand-3" } });
     h.evaluate.mockRejectedValueOnce(new EvaluationEngineError([]));
     const res = await postForm(textForm("a pasted candidate profile"));
     expect(res.status).toBe(500);

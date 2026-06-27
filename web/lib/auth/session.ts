@@ -1,10 +1,12 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 
-export async function getSession() {
+// Cached per request so the layout and the page share a single session lookup.
+export const getSession = cache(async () => {
   return auth.api.getSession({ headers: await headers() });
-}
+});
 
 export async function getCurrentUser() {
   const session = await getSession();

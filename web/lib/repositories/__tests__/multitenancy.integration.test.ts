@@ -1,5 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { EvaluationResult } from "@/lib/domain/evaluation";
+import { READINESS_DIMENSIONS } from "@/lib/domain/profile";
+import type { CandidateProfile } from "@/lib/domain/candidate";
+import type { RoleRequirements } from "@/lib/domain/role";
 
 // Hits the live dev DB only when configured; skips cleanly in CI without it.
 const skipIntegration = !process.env.AURORA_CLUSTER_ARN;
@@ -7,20 +10,37 @@ const TAG = `itest-${Date.now()}`;
 const ORG_A = `${TAG}-a`;
 const ORG_B = `${TAG}-b`;
 
+function requirements(title: string): RoleRequirements {
+  return {
+    title,
+    mustHaveSkills: [],
+    niceToHaveSkills: [],
+    domains: [],
+    responsibilities: [],
+  };
+}
+
+function profile(name: string): CandidateProfile {
+  return {
+    name,
+    experiences: [],
+    education: [],
+    skillGroups: [],
+    projects: [],
+    externalSources: [],
+  };
+}
+
 function result(score: number): EvaluationResult {
   return {
     overallScore: score,
     recommendation: score >= 50 ? "weak_match" : "not_a_match",
-    dimensionScores: {
-      skills: score,
-      experience: score,
-      seniority: score,
-      domain: score,
-      education: score,
-    },
-    strengths: [],
-    gaps: [],
-    rationale: "multi-tenancy integration test",
+    readiness: READINESS_DIMENSIONS.map((dimension) => ({
+      dimension,
+      score,
+      summary: "multi-tenancy integration test",
+      evidence: [],
+    })),
   };
 }
 
@@ -48,7 +68,7 @@ describe.skipIf(skipIntegration)("multi-tenancy isolation (integration)", () => 
   });
 
   afterAll(async () => {
-    // Cascade removes the orgs' roles/candidates/evaluations.
+    // Cascade removes the orgs' roles/candidates/evaluations + child rows.
     await dbModule.db
       .delete(schema.organization)
       .where(drizzle.inArray(schema.organization.id, [ORG_A, ORG_B]));
@@ -56,8 +76,8 @@ describe.skipIf(skipIntegration)("multi-tenancy isolation (integration)", () => 
 
   it("creates an org-scoped role the other org cannot see", async () => {
     const role = await roleRepo.createRole(ORG_A, {
-      title: `${TAG} Role`,
       rawJd: "Job description.",
+      requirements: requirements(`${TAG} Role`),
     });
 
     expect(await roleRepo.findRoleById(ORG_A, role.id)).not.toBeNull();
@@ -71,12 +91,12 @@ describe.skipIf(skipIntegration)("multi-tenancy isolation (integration)", () => 
 
   it("scopes candidates and evaluations (incl. upsert + ranking) to their org", async () => {
     const role = await roleRepo.createRole(ORG_A, {
-      title: `${TAG} Eval Role`,
       rawJd: "Job description.",
+      requirements: requirements(`${TAG} Eval Role`),
     });
-    const candidate = await candidateRepo.createCandidate(ORG_A, {
-      name: `${TAG} Candidate`,
+    const { candidate } = await candidateRepo.createCandidate(ORG_A, {
       rawText: "candidate text",
+      profile: profile(`${TAG} Candidate`),
     });
     expect(await candidateRepo.findCandidateById(ORG_B, candidate.id)).toBeNull();
 
@@ -100,16 +120,20 @@ describe.skipIf(skipIntegration)("multi-tenancy isolation (integration)", () => 
     expect(await evalRepo.findCandidatesByRoleRanked(ORG_B, role.id)).toHaveLength(0);
     expect((await evalRepo.countEvaluationsByRole(ORG_A)).get(role.id)).toBe(1);
     expect((await evalRepo.countEvaluationsByRole(ORG_B)).get(role.id)).toBeUndefined();
+
+    // Readiness rows are written and org-scoped via the parent evaluation.
+    expect(await evalRepo.findReadinessByEvaluationId(ORG_A, second.id)).toHaveLength(4);
+    expect(await evalRepo.findReadinessByEvaluationId(ORG_B, second.id)).toHaveLength(0);
   }, 30_000);
 
-  it("covers create + find-by-pair + list-by-role evaluation read paths", async () => {
+  it("covers find-by-pair read paths and re-upsert isolation", async () => {
     const role = await roleRepo.createRole(ORG_A, {
-      title: `${TAG} Read Role`,
       rawJd: "Job description.",
+      requirements: requirements(`${TAG} Read Role`),
     });
-    const candidate = await candidateRepo.createCandidate(ORG_A, {
-      name: `${TAG} Read Candidate`,
+    const { candidate } = await candidateRepo.createCandidate(ORG_A, {
       rawText: "candidate text",
+      profile: profile(`${TAG} Read Candidate`),
     });
 
     // No evaluation yet for this (role, candidate) pair.
@@ -117,7 +141,7 @@ describe.skipIf(skipIntegration)("multi-tenancy isolation (integration)", () => 
       await evalRepo.findEvaluationByRoleAndCandidate(ORG_A, role.id, candidate.id),
     ).toBeNull();
 
-    const created = await evalRepo.createEvaluation(ORG_A, {
+    const created = await evalRepo.upsertEvaluation(ORG_A, {
       roleId: role.id,
       candidateId: candidate.id,
       model: "test/model",
@@ -125,18 +149,10 @@ describe.skipIf(skipIntegration)("multi-tenancy isolation (integration)", () => 
     });
     expect(created.overallScore).toBe(72);
 
-    const found = await evalRepo.findEvaluationByRoleAndCandidate(
-      ORG_A,
-      role.id,
-      candidate.id,
-    );
+    const found = await evalRepo.findEvaluationByRoleAndCandidate(ORG_A, role.id, candidate.id);
     expect(found?.id).toBe(created.id);
     expect(
       await evalRepo.findEvaluationByRoleAndCandidate(ORG_B, role.id, candidate.id),
     ).toBeNull(); // isolation
-
-    const list = await evalRepo.findEvaluationsByRoleId(ORG_A, role.id);
-    expect(list.map((row) => row.id)).toContain(created.id);
-    expect(await evalRepo.findEvaluationsByRoleId(ORG_B, role.id)).toHaveLength(0);
   }, 30_000);
 });

@@ -1,76 +1,126 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 
-const card: CSSProperties = { maxWidth: "26rem", margin: "var(--space-8) auto" };
-
 export default function LoginPage() {
-  const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isSignup = mode === "signup";
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setBusy(true);
-    const res =
-      mode === "signup"
-        ? await authClient.signUp.email({ email, password, name })
-        : await authClient.signIn.email({ email, password });
+    const res = isSignup
+      ? await authClient.signUp.email({ email, password, name })
+      : await authClient.signIn.email({ email, password });
     if (res.error) {
       setError(res.error.message ?? "Authentication failed.");
       setBusy(false);
       return;
     }
-    router.push("/roles");
-    router.refresh();
+    // Hard navigation so the server re-renders with the new session cookie.
+    window.location.href = "/roles";
   }
 
   return (
-    <div className="panel" style={card}>
-      <span className="page-eyebrow">HeadHunt</span>
-      <h1 className="page-title">
-        {mode === "signup" ? "Create your account" : "Sign in"}
-      </h1>
-      <form className="form" onSubmit={onSubmit} style={{ marginTop: "var(--space-6)" }}>
-        {mode === "signup" && (
-          <div className="field">
-            <label htmlFor="name">Name</label>
-            <input id="name" className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />
-          </div>
-        )}
-        <div className="field">
-          <label htmlFor="email">Email</label>
-          <input id="email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+    <div className="auth">
+      <aside className="auth-hero">
+        <Link href="/" className="brand auth-hero-brand" aria-label="HeadHunt Fidelity home">
+          HeadHunt<span className="brand-suffix">Fidelity</span>
+        </Link>
+        <div className="auth-hero-mid">
+          <span className="kicker">Founder-facing candidate intelligence</span>
+          <h1 className="auth-display">Understand a candidate in 3 minutes.</h1>
+          <p className="auth-lede">
+            Beyond the resume — career trajectory, proof of work, and latent
+            startup-readiness signals, each backed by evidence.
+          </p>
         </div>
-        <div className="field">
-          <label htmlFor="password">Password</label>
-          <input id="password" className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={8} />
+        <p className="auth-foot">© 2026 HeadHunt — headhuntdev.com</p>
+      </aside>
+
+      <section className="auth-panel">
+        <div className="auth-form-wrap">
+          <span className="kicker">{isSignup ? "Get started" : "Welcome back"}</span>
+          <h1 className="auth-title">{isSignup ? "Create account" : "Log in"}</h1>
+
+          <form className="form auth-form" onSubmit={onSubmit}>
+            {isSignup && (
+              <div className="field">
+                <label htmlFor="name">Name</label>
+                <input
+                  id="name"
+                  className="input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                  required
+                />
+              </div>
+            )}
+            <div className="field">
+              <label htmlFor="email">Work email</label>
+              <input
+                id="email"
+                className="input"
+                type="email"
+                placeholder="you@startup.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                required
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                className="input"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={isSignup ? "new-password" : "current-password"}
+                required
+                minLength={8}
+              />
+            </div>
+            {error && (
+              <p className="field-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="btn btn--primary auth-submit" disabled={busy}>
+              {busy ? "…" : isSignup ? "Create account" : "Log in"}
+            </button>
+          </form>
+
+          <p className="auth-alt">
+            {isSignup ? "Have an account? " : "New to HeadHunt? "}
+            <button
+              type="button"
+              className="auth-link"
+              onClick={() => {
+                setMode(isSignup ? "signin" : "signup");
+                setError(null);
+              }}
+            >
+              {isSignup ? "Sign in" : "Register"}
+            </button>
+          </p>
+
+          <Link href="/" className="auth-back meta">
+            ← Back to site
+          </Link>
         </div>
-        {error && <p className="field-error" role="alert">{error}</p>}
-        <div className="form-actions">
-          <button type="submit" className="btn btn--primary" disabled={busy}>
-            {busy ? "…" : mode === "signup" ? "Create account" : "Sign in"}
-          </button>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            onClick={() => {
-              setMode(mode === "signup" ? "signin" : "signup");
-              setError(null);
-            }}
-          >
-            {mode === "signup" ? "I have an account" : "Create an account"}
-          </button>
-        </div>
-      </form>
+      </section>
     </div>
   );
 }

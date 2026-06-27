@@ -30,12 +30,11 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const orgId = await getCurrentOrgId();
-    const requirements = await structureRole(parsed.data.rawJd);
-    const role = await createRole(orgId, {
-      title: parsed.data.title || requirements.title,
-      rawJd: parsed.data.rawJd,
-      requirements,
-    });
+    const structured = await structureRole(parsed.data.rawJd);
+    const requirements = parsed.data.title
+      ? { ...structured, title: parsed.data.title }
+      : structured;
+    const role = await createRole(orgId, { rawJd: parsed.data.rawJd, requirements });
     return json({ success: true, data: { roleId: role.id } }, 201);
   } catch (err) {
     const error =

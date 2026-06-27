@@ -8,9 +8,13 @@ const h = vi.hoisted(() => ({
   evaluate: vi.fn(),
 }));
 vi.mock("@/lib/env", () => ({ env: { ANTHROPIC_MODEL: "test-model" } }));
-vi.mock("@/lib/repositories/role", () => ({ findRoleById: h.findRoleById }));
+vi.mock("@/lib/repositories/role", () => ({
+  findRoleById: h.findRoleById,
+  roleRequirementsFromRow: (r: unknown) => r,
+}));
 vi.mock("@/lib/repositories/candidate", () => ({
   findCandidateById: h.findCandidateById,
+  toCandidateProfile: (d: unknown) => d,
 }));
 vi.mock("@/lib/repositories/evaluation", () => ({
   findEvaluationByRoleAndCandidate: h.findEval,

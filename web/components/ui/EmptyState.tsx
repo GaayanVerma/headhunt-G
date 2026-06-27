@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logomark } from "@/components/ui/Logomark";
 
 interface EmptyStateProps {
   mark?: string;
@@ -8,9 +9,9 @@ interface EmptyStateProps {
   actionLabel?: string;
 }
 
-/** Intentional empty state — typographic mark, not a stock "no data" icon. */
+/** Intentional empty state — the brand loupe, not a stock "no data" icon. */
 export function EmptyState({
-  mark = "◆",
+  mark,
   title,
   body,
   actionHref,
@@ -19,7 +20,7 @@ export function EmptyState({
   return (
     <div className="empty">
       <span className="empty-mark" aria-hidden="true">
-        {mark}
+        {mark ?? <Logomark size="3.25rem" />}
       </span>
       <h2>{title}</h2>
       <p>{body}</p>

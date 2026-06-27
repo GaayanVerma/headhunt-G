@@ -1,0 +1,486 @@
+/* Marketing landing — the "Fidelity Report" as an editorial narrative.
+   Full-bleed near-black bands punctuated by one white numbered-list section,
+   built on the shared Fidelity tokens. Flat by doctrine: structure comes from
+   type scale, numbered eyebrows, and hairline rules — never shadow. */
+
+.mk-site {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-bg);
+
+  /* Landing-local scale (the comp runs larger than the app's type ramp). */
+  --mk-max: 1216px;
+  --mk-gutter: clamp(1.5rem, 6vw, 3.5rem);
+  --mk-display: clamp(3.25rem, 1.4rem + 7.6vw, 8.5rem); /* hero masthead */
+  --mk-talk: clamp(4rem, 1rem + 12vw, 11rem); /* "LET'S TALK" */
+  --mk-statement: clamp(1.75rem, 1.05rem + 2vw, 2.6rem); /* vision/mission */
+  --mk-numeral: clamp(3.5rem, 1.8rem + 5.5vw, 6.75rem); /* problem stats */
+  --mk-line-dark: #ffffff1f; /* on-dark hairline (~.12 white) */
+}
+
+/* ---- Bands ------------------------------------------------------------- */
+.mk-band {
+  width: 100%;
+  padding-block: clamp(4rem, 3rem + 5vw, 8rem);
+}
+.mk-band--dark {
+  background: var(--color-text-primary);
+  color: var(--color-on-dark);
+  /* The global focus ring's ink outer is invisible on #0a0a0a — flip it so the
+     white ring reads on dark. Cascades to every :focus-visible inside. */
+  --focus-ring: 0 0 0 2px var(--color-text-primary), 0 0 0 4px var(--color-on-dark);
+}
+.mk-inner {
+  width: 100%;
+  max-width: var(--mk-max);
+  margin-inline: auto;
+  padding-inline: var(--mk-gutter);
+}
+.mk-band--dark .kicker {
+  color: var(--color-on-dark-faint);
+}
+.mk-band--dark strong {
+  color: var(--color-on-dark);
+  font-weight: 700;
+}
+
+/* ---- Nav (overlaid on the dark hero) ----------------------------------- */
+.mk-nav {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: var(--mk-max);
+  margin-inline: auto;
+  padding: var(--space-6) var(--mk-gutter);
+  color: var(--color-on-dark);
+  /* on-dark focus ring for the overlay links/buttons */
+  --focus-ring: 0 0 0 2px var(--color-text-primary), 0 0 0 4px var(--color-on-dark);
+}
+.mk-wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--color-on-dark);
+}
+.mk-nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.mk-nav-link {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-on-dark-muted);
+  transition: color var(--duration-fast);
+}
+.mk-nav-link:hover {
+  color: var(--color-on-dark);
+}
+.mk-nav .btn--on-dark {
+  padding: 9px 18px;
+}
+
+/* ---- Hero -------------------------------------------------------------- */
+.mk-hero {
+  padding-block: 0;
+}
+.mk-hero-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: clamp(560px, 92svh, 940px);
+  padding-top: clamp(7rem, 6rem + 6vw, 11rem);
+  padding-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
+}
+.mk-hero-top {
+  display: flex;
+  flex-direction: column;
+}
+.mk-hero-display {
+  margin-top: var(--space-8);
+  max-width: 18ch;
+  font-size: var(--mk-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-on-dark);
+}
+.mk-hero-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+.mk-hero-sub {
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+  color: var(--color-on-dark-muted);
+}
+.mk-hero-stats {
+  display: flex;
+  gap: var(--space-8);
+}
+.mk-stat-inline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-6);
+  border-left: 1px solid var(--mk-line-dark);
+}
+.mk-hero-stats .mk-stat-inline:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.mk-stat-inline b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-xl);
+  line-height: 1;
+  color: var(--color-on-dark);
+}
+.mk-stat-inline span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-on-dark-faint);
+}
+
+/* ---- Two-column section scaffold (who-we-are, vision/mission) ---------- */
+.mk-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+}
+.mk-section-head h2 {
+  margin-top: var(--space-4);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-display);
+}
+.mk-prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-8);
+  max-width: 46ch;
+}
+.mk-prose p {
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--color-on-dark-muted);
+}
+
+/* Stance lines (who-we-are, right column) */
+.mk-stance {
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+}
+.mk-stance li {
+  padding-block: var(--space-6);
+  border-top: 1px solid var(--mk-line-dark);
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+  color: var(--color-on-dark);
+}
+.mk-stance li:last-child {
+  border-bottom: 1px solid var(--mk-line-dark);
+  color: var(--color-on-dark-muted);
+}
+
+/* ---- Vision / Mission -------------------------------------------------- */
+.mk-vm-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.mk-vm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.mk-vm-statement {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--mk-statement);
+  line-height: var(--leading-tight);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--color-on-dark);
+}
+.mk-vm-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--mk-line-dark);
+  color: var(--color-on-dark-muted);
+  transition: color var(--duration-fast), border-color var(--duration-fast);
+}
+.mk-vm-toggle:hover {
+  color: var(--color-on-dark);
+  border-color: var(--color-on-dark-faint);
+}
+
+/* ---- What We Do (light, numbered list) --------------------------------- */
+.mk-wwd-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  margin-bottom: clamp(2.5rem, 4vw, 4rem);
+}
+.mk-wwd-top h2 {
+  margin-top: var(--space-4);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-display);
+}
+.mk-wwd-lede {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  align-self: end;
+  max-width: 44ch;
+}
+.mk-wwd-lede p {
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--color-text-primary);
+}
+.mk-wwd-lede p + p {
+  color: var(--color-text-secondary);
+}
+.mk-steps {
+  border-top: 1px solid var(--color-border);
+}
+.mk-step-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 24rem);
+  align-items: start;
+  gap: var(--space-6);
+  padding-block: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+  border-bottom: 1px solid var(--color-border);
+}
+.mk-step-idx {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text-secondary);
+  padding-top: 0.4em;
+}
+.mk-step-title {
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+.mk-step-desc {
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+}
+.mk-step-desc p + p {
+  margin-top: var(--space-1);
+}
+
+/* ---- Problem (dark, stat blocks) --------------------------------------- */
+.mk-problem-intro {
+  margin-top: var(--space-6);
+  max-width: 52ch;
+  font-size: var(--text-md);
+  color: var(--color-on-dark-muted);
+}
+.mk-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: clamp(2.5rem, 4vw, 4rem);
+  border: 1px solid var(--mk-line-dark);
+}
+.mk-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+}
+.mk-stat + .mk-stat {
+  border-left: 1px solid var(--mk-line-dark);
+}
+.mk-stat-fig {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.92;
+  color: var(--color-on-dark);
+}
+.mk-stat-num {
+  display: block;
+  font-size: var(--mk-numeral);
+}
+.mk-stat-unit {
+  display: block;
+  font-size: calc(var(--mk-numeral) * 0.42);
+  color: var(--color-on-dark-muted);
+}
+.mk-stat-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-on-dark-faint);
+}
+.mk-stat-desc {
+  font-size: var(--text-base);
+  color: var(--color-on-dark-muted);
+}
+.mk-problem-close {
+  margin-top: clamp(2.5rem, 4vw, 4rem);
+  max-width: 46ch;
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--color-on-dark-muted);
+}
+
+/* ---- Let's Talk (dark CTA) --------------------------------------------- */
+.mk-cta-lead {
+  max-width: 16ch;
+  font-size: var(--mk-statement);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  text-transform: uppercase;
+  color: var(--color-on-dark);
+}
+.mk-cta-rule {
+  margin-block: clamp(3rem, 6vw, 6rem);
+  border: 0;
+  border-top: 1px solid var(--mk-line-dark);
+}
+.mk-cta-talk {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--mk-talk);
+  line-height: 0.86;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  color: var(--color-on-dark);
+}
+.mk-cta-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: clamp(2rem, 3vw, 3rem);
+  align-items: flex-start;
+}
+.mk-cta-email {
+  font-size: var(--text-sm);
+  color: var(--color-on-dark-muted);
+}
+.mk-cta-email a {
+  color: var(--color-on-dark);
+  border-bottom: 1px solid var(--color-on-dark-faint);
+  transition: border-color var(--duration-fast);
+}
+.mk-cta-email a:hover {
+  border-color: var(--color-on-dark);
+}
+.mk-cta-note {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-on-dark-footer);
+}
+
+/* On-dark outline button (CTAs on the near-black bands). */
+.btn--on-dark {
+  background: transparent;
+  color: var(--color-on-dark);
+  border-color: var(--color-on-dark-faint);
+}
+.btn--on-dark:hover {
+  background: #ffffff14;
+  border-color: var(--color-on-dark);
+}
+
+/* ---- Footer ------------------------------------------------------------ */
+.mk-footer {
+  width: 100%;
+  max-width: var(--mk-max);
+  margin-inline: auto;
+  padding: var(--space-6) var(--mk-gutter);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.mk-footer .mk-wordmark {
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+}
+.mk-footer-meta,
+.mk-footer-mail {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+.mk-footer-mail:hover {
+  color: var(--color-text-primary);
+}
+
+/* ---- Responsive -------------------------------------------------------- */
+@media (max-width: 60rem) {
+  .mk-cols,
+  .mk-wwd-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+  .mk-stance {
+    align-self: start;
+  }
+  .mk-wwd-lede {
+    align-self: start;
+  }
+}
+
+@media (max-width: 48rem) {
+  .mk-hero-foot {
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+  .mk-step-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+  .mk-step-idx {
+    padding-top: 0;
+  }
+  .mk-step-desc {
+    margin-top: var(--space-2);
+  }
+}
+
+@media (max-width: 40rem) {
+  .mk-stat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mk-stat + .mk-stat {
+    border-left: 0;
+    border-top: 1px solid var(--mk-line-dark);
+  }
+  .mk-nav-links {
+    gap: var(--space-4);
+  }
+}

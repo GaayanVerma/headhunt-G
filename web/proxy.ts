@@ -10,13 +10,21 @@ import { checkRateLimit, clientKeyFromHeaders } from "@/lib/rate-limit";
  */
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
+  const hasSession = !!getSessionCookie(request);
+
+  // Logged-in users shouldn't see the login page — send them to the dashboard.
+  if (hasSession && pathname === "/login") {
+    return NextResponse.redirect(new URL("/roles", request.url));
+  }
+
   const isPublic =
     pathname === "/login" ||
+    pathname === "/" ||
     pathname.startsWith("/accept-invitation") ||
     pathname.startsWith("/api/auth");
   const isApi = pathname.startsWith("/api/") && !pathname.startsWith("/api/auth");
 
-  if (!isPublic && !getSessionCookie(request)) {
+  if (!isPublic && !hasSession) {
     if (isApi) {
       return NextResponse.json(
         { success: false, error: "Not authenticated." },
@@ -40,10 +48,12 @@ export function proxy(request: NextRequest): NextResponse {
     }
   }
 
+  // React's dev build uses eval() for HMR/debugging; allow it in dev only.
+  const devEval = process.env.NODE_ENV !== "production" ? " 'unsafe-eval'" : "";
   const nonce = btoa(crypto.randomUUID());
   const csp = [
     `default-src 'self'`,
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob:`,
     `font-src 'self'`,

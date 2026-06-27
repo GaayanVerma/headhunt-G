@@ -18,15 +18,24 @@ const role = {
   domains: [],
   responsibilities: [],
 };
-const candidate = { skills: ["Go"], experiences: [], education: [] };
+const candidate = {
+  experiences: [],
+  education: [],
+  skillGroups: [{ label: "Languages", skills: ["Go"] }],
+  projects: [],
+  externalSources: [],
+};
 
+const READINESS = ["ownership", "ambition", "execution", "learnability"].map((dimension) => ({
+  dimension,
+  score: 80,
+  summary: "Strong signal.",
+  evidence: ["Deep Go experience"],
+}));
 const validResult = {
   overallScore: 82,
   recommendation: "strong_match",
-  dimensionScores: { skills: 90, experience: 80, seniority: 75, domain: 85, education: 70 },
-  strengths: ["Deep Go experience"],
-  gaps: ["No Kubernetes"],
-  rationale: "Strong overall fit for the role.",
+  readiness: READINESS,
 };
 
 describe("evaluate", () => {
@@ -39,6 +48,7 @@ describe("evaluate", () => {
 
     expect(result.overallScore).toBe(82);
     expect(result.recommendation).toBe("strong_match");
+    expect(result.readiness).toHaveLength(4);
     expect(generateText).toHaveBeenCalledTimes(1);
   });
 
@@ -47,30 +57,29 @@ describe("evaluate", () => {
       output: {
         ...validResult,
         overallScore: 150,
-        dimensionScores: { ...validResult.dimensionScores, skills: 120 },
+        readiness: [
+          { dimension: "ownership", score: 120, summary: "x", evidence: [] },
+          ...READINESS.slice(1),
+        ],
       },
     });
 
     const result = await evaluate(role, candidate);
 
     expect(result.overallScore).toBe(100);
-    expect(result.dimensionScores.skills).toBe(100);
+    expect(result.readiness[0].score).toBe(100);
   });
 
   it("throws EvaluationEngineError when the model output fails validation", async () => {
     generateText.mockResolvedValueOnce({ output: { recommendation: "strong_match" } });
 
-    await expect(evaluate(role, candidate)).rejects.toBeInstanceOf(
-      EvaluationEngineError,
-    );
+    await expect(evaluate(role, candidate)).rejects.toBeInstanceOf(EvaluationEngineError);
   });
 
   it("throws EvaluationEngineError when generation fails outright", async () => {
     generateText.mockRejectedValueOnce(new Error("no object generated"));
 
-    await expect(evaluate(role, candidate)).rejects.toBeInstanceOf(
-      EvaluationEngineError,
-    );
+    await expect(evaluate(role, candidate)).rejects.toBeInstanceOf(EvaluationEngineError);
   });
 
   it("includes the fairness guardrail in the system prompt", () => {

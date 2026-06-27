@@ -8,7 +8,7 @@ describe("candidateProfileSchema", () => {
       headline: "Staff Engineer",
       location: "Lagos",
       summary: "Backend specialist",
-      skills: ["Go", "PostgreSQL"],
+      skillGroups: [{ label: "Languages", skills: ["Go", "PostgreSQL"] }],
       experiences: [{ title: "Engineer", company: "Acme", startDate: "2019" }],
       education: [{ school: "MIT", degree: "BSc", field: "CS", year: "2015" }],
       totalYearsExperience: 8,
@@ -21,9 +21,11 @@ describe("candidateProfileSchema", () => {
   it("parses a sparse profile and applies array defaults", () => {
     const parsed = candidateProfileSchema.parse({});
 
-    expect(parsed.skills).toEqual([]);
+    expect(parsed.skillGroups).toEqual([]);
     expect(parsed.experiences).toEqual([]);
     expect(parsed.education).toEqual([]);
+    expect(parsed.projects).toEqual([]);
+    expect(parsed.externalSources).toEqual([]);
     expect(parsed.name).toBeUndefined();
   });
 
