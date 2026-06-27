@@ -2,27 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { NewRoleForm } from "@/components/roles/NewRoleForm";
 
-export const metadata: Metadata = { title: "New role" };
+export const metadata: Metadata = { title: "Create a role" };
 
 export default function NewRolePage() {
   return (
-    <>
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <Link href="/roles">Roles</Link>
-        <span>/</span>
-        <span aria-current="page">New</span>
-      </nav>
-      <div className="page-head">
-        <div>
-          <span className="page-eyebrow">Define a role</span>
-          <h1 className="page-title">New role</h1>
-          <p className="page-lede">
-            Paste a job description. Claude extracts the structured requirements used to
-            score every candidate.
-          </p>
-        </div>
-      </div>
+    <div className="create-role">
+      <Link href="/roles" className="meta create-back">
+        ← Back to roles
+      </Link>
+      <span className="kicker create-kicker">New role</span>
+      <h1 className="create-title">Create a Role</h1>
+      <p className="create-lede">
+        Tell us what you&apos;re hiring for. We&apos;ll evaluate candidates and return a
+        shortlist — sourcing and shortlisting happen offline.
+      </p>
       <NewRoleForm />
-    </>
+    </div>
   );
 }

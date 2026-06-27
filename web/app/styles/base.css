@@ -1,4 +1,4 @@
-/* Base reset + element defaults + accessibility primitives. */
+/* Base reset + element defaults + accessibility primitives — Fidelity (light). */
 
 *,
 *::before,
@@ -26,27 +26,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle atmosphere: a soft brass + indigo aurora. Painted on a fixed
-   compositor layer rather than `background-attachment: fixed`, which forces a
-   full background repaint on every scroll frame (jank, worst on mobile). */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    radial-gradient(60rem 40rem at 12% -10%, oklch(80% 0.13 84 / 0.06), transparent 60%),
-    radial-gradient(50rem 40rem at 110% 0%, oklch(60% 0.1 264 / 0.08), transparent 55%);
-}
-
+/* Display headings — condensed gothic, uppercase, tight. */
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 700;
   line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -83,21 +71,19 @@ svg {
 }
 
 ::selection {
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
+  background: var(--color-text-primary);
+  color: var(--color-bg);
 }
 
 :focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
-  border-radius: var(--radius-sm);
 }
 
-/* Tabular, lining numerals everywhere numbers carry meaning. */
+/* Tabular, lining numerals for inline data (counts use the display face). */
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums lining-nums;
-  letter-spacing: -0.01em;
 }
 
 .sr-only {
@@ -116,12 +102,14 @@ svg {
   position: fixed;
   top: var(--space-3);
   left: var(--space-3);
-  z-index: var(--z-skip-link);
+  z-index: var(--z-skip-link, 300);
   padding: var(--space-2) var(--space-4);
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-  border-radius: var(--radius-sm);
-  font-weight: 600;
+  background: var(--color-text-primary);
+  color: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   transform: translateY(-150%);
   transition: transform var(--duration-fast) var(--ease-out-expo);
 }

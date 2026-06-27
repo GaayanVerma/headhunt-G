@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Icon } from "@/components/ui/Icon";
 import { RolesList, type RoleListItem } from "@/components/roles/RolesList";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getCurrentOrgId } from "@/lib/auth/session";
@@ -9,11 +8,21 @@ import { findAllRoles } from "@/lib/repositories/role";
 // Always reflect the live database.
 export const dynamic = "force-dynamic";
 
-const dateFmt = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
+const dateFmt = new Intl.DateTimeFormat("en-CA", {
   year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
 });
+
+/** One-line role summary from the raw JD (location/description columns land in
+ *  the data phase; for now we derive a clean blurb from the pasted text). */
+function summarize(rawJd: string): string {
+  const clean = rawJd
+    .replace(/[#*_`>]+/g, " ") // strip markdown markers
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean.length > 150 ? `${clean.slice(0, 150).trimEnd()}…` : clean;
+}
 
 export default async function RolesPage() {
   const orgId = await getCurrentOrgId();
@@ -22,27 +31,34 @@ export default async function RolesPage() {
     countEvaluationsByRole(orgId),
   ]);
 
-  const items: RoleListItem[] = roles.map((role) => ({
-    id: role.id,
-    title: role.title,
-    seniority: role.requirements?.seniority ?? null,
-    createdAt: dateFmt.format(new Date(role.createdAt)),
-    candidateCount: counts.get(role.id) ?? 0,
-  }));
+  const items: RoleListItem[] = roles.map((role) => {
+    const count = counts.get(role.id) ?? 0;
+    const ready = count > 0;
+    return {
+      id: role.id,
+      title: role.title,
+      ready,
+      description: summarize(role.rawJd),
+      seniority: role.requirements?.seniority ?? null,
+      createdAt: dateFmt.format(new Date(role.createdAt)),
+      count,
+      countLabel: ready ? "Shortlisted" : "Evaluating",
+    };
+  });
 
   return (
     <>
-      <div className="page-head">
+      <div className="roles-head">
         <div>
-          <span className="page-eyebrow">Recruiter desk</span>
-          <h1 className="page-title">Roles</h1>
-          <p className="page-lede">
-            Every role you&apos;re screening, with its evaluated candidate count.
+          <span className="kicker">Welcome back, Founder</span>
+          <h1 className="roles-title">Your Roles</h1>
+          <p className="roles-lede">
+            Open a role to explore its shortlist of vetted candidates, each with a full
+            intelligence profile.
           </p>
         </div>
         <Link className="btn btn--primary" href="/roles/new">
-          <Icon name="plus" />
-          New role
+          + Create Role
         </Link>
       </div>
 
@@ -51,9 +67,9 @@ export default async function RolesPage() {
       ) : (
         <EmptyState
           title="No roles yet"
-          body="Paste a job description to create your first role and start screening candidates."
+          body="Create your first role — paste a job description and we'll evaluate candidates into a ranked shortlist."
           actionHref="/roles/new"
-          actionLabel="Create a role"
+          actionLabel="+ Create Role"
         />
       )}
     </>

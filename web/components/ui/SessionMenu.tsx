@@ -1,10 +1,8 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
 import { authClient } from "@/lib/auth-client";
 
-/** Sign-out control. Styled by the `.app-nav button` rule so it shares the
- *  navigation link vocabulary instead of carrying one-off inline styles. */
+/** Log-out control — outlined button in the app header. */
 export function SessionMenu() {
   const { data } = authClient.useSession();
   if (!data?.user) return null;
@@ -12,13 +10,13 @@ export function SessionMenu() {
   return (
     <button
       type="button"
+      className="btn btn--outline"
       onClick={async () => {
         await authClient.signOut();
         window.location.href = "/login";
       }}
     >
-      <Icon name="logout" />
-      Sign out
+      Log out
     </button>
   );
 }
