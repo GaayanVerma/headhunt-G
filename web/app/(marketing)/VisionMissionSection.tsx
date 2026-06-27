@@ -4,7 +4,8 @@ import { Icon } from "@/components/ui/Icon";
 export function VisionMissionSection() {
   return (
     <section
-      className="mk-band mk-band--dark"
+      className="mk-band mk-band--dark mk-band--photo"
+      style={{ ["--mk-bg"]: "url('/vision.webp')" } as React.CSSProperties}
       aria-labelledby="vision-heading"
     >
       <div className="mk-inner mk-cols">

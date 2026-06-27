@@ -75,5 +75,10 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Skip Next internals AND static public assets (images / fonts / media).
+  // Without the file-extension exclusion the auth gate 307-redirects
+  // /hero.webp (and every other public asset) to /login for logged-out visitors.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|otf|eot|mp4|webm|mp3)$).*)",
+  ],
 };

@@ -2,7 +2,8 @@
 export function HeroSection() {
   return (
     <section
-      className="mk-band mk-band--dark mk-hero"
+      className="mk-band mk-band--dark mk-band--photo mk-hero"
+      style={{ ["--mk-bg"]: "url('/hero.webp')" } as React.CSSProperties}
       aria-labelledby="hero-heading"
     >
       <div className="mk-inner mk-hero-inner">

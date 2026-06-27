@@ -34,7 +34,7 @@ export function LetsTalkSection() {
             Or write to us directly:{" "}
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </p>
-          <p className="mk-cta-note">We get back to you the same day.</p>
+          <p className="mk-cta-note">We get back to you ourselves. No bots were harmed in the making of this product.</p>
         </div>
       </div>
     </section>

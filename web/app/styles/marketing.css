@@ -38,6 +38,29 @@
   margin-inline: auto;
   padding-inline: var(--mk-gutter);
 }
+/* Photographic dark band: the Figma photo under a near-black scrim so the
+   masthead text keeps AA contrast. Set --mk-bg per section. The solid ink is
+   both the load-time fallback and the letterbox color. */
+.mk-band--photo {
+  background:
+    linear-gradient(rgba(10, 10, 10, 0.72), rgba(10, 10, 10, 0.78)),
+    var(--mk-bg, none) center / cover no-repeat,
+    var(--color-text-primary);
+}
+/* Hero photo is already very dark; a directional scrim keeps the headline (top)
+   and stats (bottom) legible while letting the lit windows read in the middle. */
+.mk-hero.mk-band--photo {
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(10, 10, 10, 0.7) 0%,
+      rgba(10, 10, 10, 0.34) 42%,
+      rgba(10, 10, 10, 0.74) 100%
+    ),
+    var(--mk-bg, none) center / cover no-repeat,
+    var(--color-text-primary);
+}
+
 .mk-band--dark .kicker {
   color: var(--color-on-dark-faint);
 }

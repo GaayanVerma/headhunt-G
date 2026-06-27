@@ -9,7 +9,8 @@ const STANCE = [
 export function WhoWeAreSection() {
   return (
     <section
-      className="mk-band mk-band--dark"
+      className="mk-band mk-band--dark mk-band--photo"
+      style={{ ["--mk-bg"]: "url('/who-we-are.webp')" } as React.CSSProperties}
       aria-labelledby="who-we-are-heading"
     >
       <div className="mk-inner mk-cols">
