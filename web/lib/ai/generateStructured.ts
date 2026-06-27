@@ -17,6 +17,23 @@ export interface GenerateStructuredArgs<T> {
   normalize?: (raw: unknown) => unknown;
   /** Maps a failure to a domain-specific error. Defaults to EvaluationEngineError. */
   onError?: (issues: ZodIssues) => Error;
+  /**
+   * Generate free-form JSON and parse it instead of using the SDK's constrained
+   * `Output.object`. Needed for rich schemas that exceed Anthropic's grammar
+   * limits (optional-parameter cap / "schema too complex"). The prompt must
+   * instruct the model to emit a single JSON object.
+   */
+  json?: boolean;
+}
+
+/** Extract the outermost JSON object from a model response (tolerates code fences/prose). */
+function parseJsonObject(text: string): unknown {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const body = fenced ? fenced[1] : text;
+  const start = body.indexOf("{");
+  const end = body.lastIndexOf("}");
+  if (start === -1 || end <= start) throw new Error("no JSON object in response");
+  return JSON.parse(body.slice(start, end + 1));
 }
 
 /**
@@ -33,22 +50,28 @@ export async function generateStructured<T>({
   genSchema,
   normalize,
   onError,
+  json,
 }: GenerateStructuredArgs<T>): Promise<T> {
   const fail = (issues: ZodIssues): Error =>
     onError ? onError(issues) : new EvaluationEngineError(issues);
 
   let raw: unknown;
   try {
-    const { output } = await generateText({
-      model,
-      system,
-      prompt,
-      temperature: 0,
-      output: Output.object({ schema: (genSchema ?? schema) as z.ZodTypeAny }),
-    });
-    raw = output;
+    if (json) {
+      const { text } = await generateText({ model, system, prompt, temperature: 0 });
+      raw = parseJsonObject(text);
+    } else {
+      const { output } = await generateText({
+        model,
+        system,
+        prompt,
+        temperature: 0,
+        output: Output.object({ schema: (genSchema ?? schema) as z.ZodTypeAny }),
+      });
+      raw = output;
+    }
   } catch {
-    // Model never produced schema-valid output within the SDK's retry budget.
+    // Model never produced parseable/schema-valid output within the retry budget.
     throw fail([]);
   }
 

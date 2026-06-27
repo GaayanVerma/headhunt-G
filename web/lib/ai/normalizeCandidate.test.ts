@@ -23,7 +23,7 @@ describe("normalizeCandidate", () => {
   beforeEach(() => generateText.mockReset());
 
   it("returns a CandidateProfile for a valid response", async () => {
-    generateText.mockResolvedValueOnce({ output: validProfile });
+    generateText.mockResolvedValueOnce({ text: JSON.stringify(validProfile) });
 
     const profile = await normalizeCandidate("Ada Okonkwo — Staff Engineer");
 
@@ -32,7 +32,7 @@ describe("normalizeCandidate", () => {
   });
 
   it("applies array defaults for a sparse profile", async () => {
-    generateText.mockResolvedValueOnce({ output: { name: "Solo" } });
+    generateText.mockResolvedValueOnce({ text: JSON.stringify({ name: "Solo" }) });
 
     const profile = await normalizeCandidate("...");
 
@@ -42,7 +42,7 @@ describe("normalizeCandidate", () => {
   });
 
   it("throws CandidateNormalizationError when the output fails validation", async () => {
-    generateText.mockResolvedValueOnce({ output: { skillGroups: "not-an-array" } });
+    generateText.mockResolvedValueOnce({ text: JSON.stringify({ skillGroups: "not-an-array" }) });
 
     await expect(normalizeCandidate("...")).rejects.toBeInstanceOf(
       CandidateNormalizationError,

@@ -236,6 +236,7 @@ export async function updateCandidate(
       | "photoUrl"
       | "resumeFilename"
       | "resumeUrl"
+      | "resumeKey"
       | "totalYearsExperience"
     >
   >,

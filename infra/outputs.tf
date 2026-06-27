@@ -27,3 +27,8 @@ output "app_role_arn" {
   description = "IAM role ARN the Vercel app assumes via OIDC — set as AWS_ROLE_ARN in Vercel env."
   value       = aws_iam_role.app.arn
 }
+
+output "resume_bucket" {
+  description = "Private S3 bucket for résumé PDFs — set as RESUME_BUCKET in Vercel + web/.env.local."
+  value       = aws_s3_bucket.resumes.bucket
+}
