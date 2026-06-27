@@ -20,15 +20,23 @@ const role = {
   domains: [],
   responsibilities: [],
 };
-const candidate = { skills: ["Go"], experiences: [], education: [] };
+const candidate = {
+  experiences: [],
+  education: [],
+  skillGroups: [{ label: "Languages", skills: ["Go"] }],
+  projects: [],
+  externalSources: [],
+};
 
 const validResult = {
   overallScore: 82,
   recommendation: "strong_match",
-  dimensionScores: { skills: 90, experience: 80, seniority: 75, domain: 85, education: 70 },
-  strengths: ["Go"],
-  gaps: [],
-  rationale: "Fit.",
+  readiness: ["ownership", "ambition", "execution", "learnability"].map((dimension) => ({
+    dimension,
+    score: 80,
+    summary: "Fit.",
+    evidence: [],
+  })),
 };
 
 describe("evaluate with pre-screen", () => {

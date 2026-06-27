@@ -3,12 +3,12 @@ import { EvaluationEngineError } from "@/lib/ai/errors";
 import { evaluate } from "@/lib/ai/evaluate";
 import { env } from "@/lib/env";
 import { getCurrentOrgId } from "@/lib/auth/session";
-import { findCandidateById } from "@/lib/repositories/candidate";
+import { findCandidateById, toCandidateProfile } from "@/lib/repositories/candidate";
 import {
   findEvaluationByRoleAndCandidate,
   upsertEvaluation,
 } from "@/lib/repositories/evaluation";
-import { findRoleById } from "@/lib/repositories/role";
+import { findRoleById, roleRequirementsFromRow } from "@/lib/repositories/role";
 
 // unpdf/Bedrock need the Node runtime; evaluation can take longer than the
 // default function timeout, especially on an Aurora cold start.
@@ -57,28 +57,14 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json(cached, { status: 200 });
     }
 
-    const [role, candidate] = await Promise.all([
+    const [role, detail] = await Promise.all([
       findRoleById(orgId, roleId),
       findCandidateById(orgId, candidateId),
     ]);
     if (!role) return errorResponse("NOT_FOUND", "Role not found.", 404);
-    if (!candidate) return errorResponse("NOT_FOUND", "Candidate not found.", 404);
-    if (!role.requirements) {
-      return errorResponse(
-        "VALIDATION_ERROR",
-        "Role has no structured requirements; ingest it first.",
-        422,
-      );
-    }
-    if (!candidate.profile) {
-      return errorResponse(
-        "VALIDATION_ERROR",
-        "Candidate has no structured profile; ingest it first.",
-        422,
-      );
-    }
+    if (!detail) return errorResponse("NOT_FOUND", "Candidate not found.", 404);
 
-    const result = await evaluate(role.requirements, candidate.profile);
+    const result = await evaluate(roleRequirementsFromRow(role), toCandidateProfile(detail));
     const row = await upsertEvaluation(orgId, {
       roleId,
       candidateId,

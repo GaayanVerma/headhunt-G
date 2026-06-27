@@ -2,19 +2,30 @@ import { SkeletonBlock } from "@/components/ui/SkeletonBlock";
 
 export default function Loading() {
   return (
-    <>
-      <SkeletonBlock width="18rem" height="0.9rem" />
-      <div className="page-head">
-        <SkeletonBlock width="16rem" height="2.5rem" />
-      </div>
-      <div className="eval-grid">
-        <SkeletonBlock height="13rem" radius="var(--radius-full)" width="13rem" />
-        <div className="stack">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <SkeletonBlock key={i} height="2rem" />
-          ))}
+    <div className="profile">
+      <SkeletonBlock width="10rem" height="0.85rem" />
+      <div className="profile-grid">
+        <div className="profile-rail">
+          <SkeletonBlock width="8rem" height="0.85rem" />
+        </div>
+        <div className="profile-content">
+          <SkeletonBlock width="14rem" height="0.85rem" />
+          <div className="profile-snapshot">
+            <SkeletonBlock width="180px" height="225px" />
+            <div className="profile-snapshot-body">
+              <SkeletonBlock width="18rem" height="2.75rem" />
+              <div style={{ marginTop: "var(--space-4)" }}>
+                <SkeletonBlock width="22rem" height="1rem" />
+              </div>
+              <div className="profile-facts">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <SkeletonBlock key={i} height="2.5rem" />
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

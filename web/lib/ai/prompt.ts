@@ -58,7 +58,7 @@ function formatCandidate(candidate: CandidateProfile): string {
       ? `Total years of experience: ${candidate.totalYearsExperience}`
       : null,
     candidate.summary ? `Summary: ${candidate.summary}` : null,
-    list("Skills", candidate.skills),
+    list("Skills", candidate.skillGroups.flatMap((g) => g.skills)),
     experiences.length ? `Experience:\n${experiences.join("\n")}` : "Experience: (none stated)",
     education.length ? `Education:\n${education.join("\n")}` : "Education: (none stated)",
   ];
@@ -70,11 +70,16 @@ export function buildEvaluationMessages(
   role: RoleRequirements,
   candidate: CandidateProfile,
 ): { system: string; prompt: string } {
-  const system = `You are a structured candidate evaluator assisting a recruiter. Score how well the candidate matches the role on five dimensions — skills, experience, seniority, domain, education — each an integer 0–100, then give an overall integer score 0–100 and a recommendation tier (strong_match, possible_match, weak_match, not_a_match). Base every score only on the role requirements and candidate evidence below; do not reward or penalise missing optional information beyond what it implies about fit.
+  const system = `You are a structured candidate evaluator assisting a startup founder. Assess the candidate's STARTUP READINESS on four dimensions, each an integer 0–100 with a one-line summary and 1–3 supporting-evidence bullets:
+- ownership — Ownership & Proactivity: drives initiatives and owns outcomes rather than waiting to be told.
+- ambition — Ambition / Hunger / Drive: seeks growth, higher-leverage scope, and faster-paced environments.
+- execution — Execution & Growth Velocity: ships, grows scope, and compounds impact over time.
+- learnability — Learnability & Adaptability: picks up new tools and domains quickly; comfortable with ambiguity.
+Then give an overall integer readiness score 0–100 and a recommendation tier (strong_match, possible_match, weak_match, not_a_match) for THIS role. Base every score and bullet only on the role requirements and candidate evidence below. Every evidence bullet MUST be grounded in the candidate text — never invent one. Do not reward or penalise missing optional information beyond what it implies about fit.
 
 ${FAIRNESS_GUARDRAIL}
 
-Return your verdict as the structured object.`;
+Return your verdict as the structured object: an overall \`overallScore\`, a \`recommendation\`, and a \`readiness\` array of the four dimensions (each with dimension, score, summary, evidence).`;
 
   const prompt = `Evaluate this candidate against this role.\n\n# Role\n${formatRole(role)}\n\n# Candidate\n${formatCandidate(candidate)}`;
 

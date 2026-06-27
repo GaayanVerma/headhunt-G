@@ -1,27 +1,5 @@
 import { z } from "zod";
-
-/** The dimensions a candidate is scored on against a role. */
-export const DIMENSIONS = [
-  "skills",
-  "experience",
-  "seniority",
-  "domain",
-  "education",
-] as const;
-
-export type Dimension = (typeof DIMENSIONS)[number];
-
-const dimensionScore = z.number().int().min(0).max(100);
-
-export const dimensionScoresSchema = z.object({
-  skills: dimensionScore,
-  experience: dimensionScore,
-  seniority: dimensionScore,
-  domain: dimensionScore,
-  education: dimensionScore,
-});
-
-export type DimensionScores = z.infer<typeof dimensionScoresSchema>;
+import { READINESS_DIMENSIONS } from "./profile";
 
 export const RECOMMENDATIONS = [
   "strong_match",
@@ -32,18 +10,29 @@ export const RECOMMENDATIONS = [
 
 export type Recommendation = (typeof RECOMMENDATIONS)[number];
 
+const score = z.number().int().min(0).max(100);
+
+/** One startup-readiness dimension as the LLM must return it (§05). */
+export const readinessDimensionResultSchema = z.object({
+  dimension: z.enum(READINESS_DIMENSIONS),
+  score,
+  summary: z.string(),
+  evidence: z.array(z.string()).default([]),
+});
+
+export type ReadinessDimensionResult = z.infer<typeof readinessDimensionResultSchema>;
+
 /**
- * The structured verdict the LLM must return for a (role, candidate) pair.
- * Validated with Zod so a malformed model response is rejected and retried
- * rather than persisted.
+ * The structured verdict the LLM must return for a (role, candidate) pair —
+ * an overall readiness score, a recommendation tier, and the four
+ * startup-readiness dimensions (ownership, ambition, execution, learnability),
+ * each scored with supporting evidence. Validated with Zod so a malformed
+ * response is rejected/retried rather than persisted.
  */
 export const evaluationResultSchema = z.object({
-  overallScore: z.number().int().min(0).max(100),
+  overallScore: score,
   recommendation: z.enum(RECOMMENDATIONS),
-  dimensionScores: dimensionScoresSchema,
-  strengths: z.array(z.string()),
-  gaps: z.array(z.string()),
-  rationale: z.string(),
+  readiness: z.array(readinessDimensionResultSchema),
 });
 
 export type EvaluationResult = z.infer<typeof evaluationResultSchema>;

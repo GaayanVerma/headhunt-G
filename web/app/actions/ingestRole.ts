@@ -22,11 +22,7 @@ export async function ingestRole(input: {
 
     const orgId = await getCurrentOrgId();
     const requirements = await structureRole(rawJd);
-    const role = await createRole(orgId, {
-      title: requirements.title,
-      rawJd,
-      requirements,
-    });
+    const role = await createRole(orgId, { rawJd, requirements });
 
     return { success: true, roleId: role.id };
   } catch (err) {

@@ -24,6 +24,13 @@
   --color-green: #16653a; /* shortlist-ready / positive / readiness fill */
   --color-amber: #9a6a00; /* evaluating / in-progress */
   --color-red: #a3331f; /* negative / low (no Figma source yet — flagged) */
+
+  /* Career-journey tag colors (exact Figma legend — profile §02 only).
+     These extend the green/amber signal set with two more journey-tag hues. */
+  --color-journey-promotion: #16653a; /* ▲ promotion */
+  --color-journey-transition: #0a0a0a; /* → stage transition */
+  --color-journey-function: #9a6a00; /* function change */
+  --color-journey-pivot: #7c3aed; /* industry pivot */
   /* Back-compat aliases for not-yet-rebuilt screens */
   --color-rec-strong: var(--color-green);
   --color-rec-possible: var(--color-amber);

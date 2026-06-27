@@ -9,7 +9,7 @@ import { env } from "@/lib/env";
 import { getCurrentOrgId } from "@/lib/auth/session";
 import { createCandidate } from "@/lib/repositories/candidate";
 import { upsertEvaluation } from "@/lib/repositories/evaluation";
-import { findRoleById } from "@/lib/repositories/role";
+import { findRoleById, roleRequirementsFromRow } from "@/lib/repositories/role";
 import { candidateTextSchema, MAX_UPLOAD_BYTES } from "@/lib/validation/forms";
 
 export const runtime = "nodejs";
@@ -29,12 +29,6 @@ export async function POST(
 
   const role = await findRoleById(orgId, roleId);
   if (!role) return json({ success: false, error: "Role not found." }, 404);
-  if (!role.requirements) {
-    return json(
-      { success: false, error: "This role has no structured requirements yet." },
-      422,
-    );
-  }
 
   let form: FormData;
   try {
@@ -44,6 +38,7 @@ export async function POST(
   }
 
   let rawText: string;
+  let resumeFilename: string | undefined;
   try {
     const file = form.get("file");
     if (file instanceof File && file.size > 0) {
@@ -51,6 +46,7 @@ export async function POST(
         return json({ success: false, error: "PDF is larger than 5 MB." }, 413);
       }
       rawText = await extractTextFromPdf(Buffer.from(await file.arrayBuffer()));
+      resumeFilename = file.name;
     } else {
       const text = form.get("text");
       const parsed = candidateTextSchema.safeParse(typeof text === "string" ? text : "");
@@ -74,13 +70,8 @@ export async function POST(
 
   try {
     const profile = await normalizeCandidate(rawText);
-    const candidate = await createCandidate(orgId, {
-      name: profile.name,
-      headline: profile.headline,
-      rawText,
-      profile,
-    });
-    const result = await evaluate(role.requirements, profile);
+    const { candidate } = await createCandidate(orgId, { rawText, profile, resumeFilename });
+    const result = await evaluate(roleRequirementsFromRow(role), profile);
     const evaluation = await upsertEvaluation(orgId, {
       roleId,
       candidateId: candidate.id,

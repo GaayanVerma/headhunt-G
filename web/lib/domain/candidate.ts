@@ -1,9 +1,22 @@
 import { z } from "zod";
+import { JOURNEY_TAGS } from "./profile";
 
 /**
- * One role/position from a candidate's history. Dates are kept as freeform
- * strings because LinkedIn exports them inconsistently ("2019", "Jan 2019",
- * "Present"); normalization into durations happens in the evaluation layer.
+ * The normalization contract: the structured object the LLM produces from raw
+ * LinkedIn/profile text, and the shape `createCandidate` decomposes into the
+ * relational candidate + child tables. Everything beyond the raw text is
+ * optional/defaulted so a sparse profile still parses.
+ */
+
+const journeyTag = z.object({
+  kind: z.enum(JOURNEY_TAGS),
+  label: z.string(),
+});
+
+/**
+ * One timeline entry — a job or an education milestone. Dates are freeform
+ * strings (LinkedIn exports them inconsistently: "2019", "Jan 2019", "Present").
+ * `context`/`tag`/`note` drive the §02 journey card; the rest feed the eval prompt.
  */
 export const experienceSchema = z.object({
   title: z.string(),
@@ -11,6 +24,9 @@ export const experienceSchema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   description: z.string().optional(),
+  context: z.string().optional(),
+  tag: journeyTag.optional(),
+  note: z.string().optional(),
 });
 
 export const educationSchema = z.object({
@@ -20,21 +36,45 @@ export const educationSchema = z.object({
   year: z.string().optional(),
 });
 
-/**
- * The normalized candidate profile the LLM produces from raw LinkedIn text.
- * Everything beyond the raw text is optional so a sparse profile still parses.
- */
+export const skillGroupSchema = z.object({
+  label: z.string(),
+  skills: z.array(z.string()).default([]),
+});
+
+export const projectSchema = z.object({
+  name: z.string(),
+  kind: z.string().optional(),
+  summary: z.string(),
+  tech: z.array(z.string()).default([]),
+  href: z.string().optional(),
+});
+
+export const externalSourceSchema = z.object({
+  category: z.string(),
+  label: z.string(),
+  href: z.string(),
+  subtitle: z.string().optional(),
+});
+
 export const candidateProfileSchema = z.object({
   name: z.string().optional(),
   headline: z.string().optional(),
   location: z.string().optional(),
   summary: z.string().optional(),
-  skills: z.array(z.string()).default([]),
+  narrative: z.string().optional(),
+  photoUrl: z.string().optional(),
+  totalYearsExperience: z.number().nonnegative().optional(),
   experiences: z.array(experienceSchema).default([]),
   education: z.array(educationSchema).default([]),
-  totalYearsExperience: z.number().nonnegative().optional(),
+  skillGroups: z.array(skillGroupSchema).default([]),
+  projects: z.array(projectSchema).default([]),
+  externalSources: z.array(externalSourceSchema).default([]),
 });
 
+export type JourneyTag = z.infer<typeof journeyTag>;
 export type Experience = z.infer<typeof experienceSchema>;
 export type Education = z.infer<typeof educationSchema>;
+export type SkillGroup = z.infer<typeof skillGroupSchema>;
+export type Project = z.infer<typeof projectSchema>;
+export type ExternalSource = z.infer<typeof externalSourceSchema>;
 export type CandidateProfile = z.infer<typeof candidateProfileSchema>;

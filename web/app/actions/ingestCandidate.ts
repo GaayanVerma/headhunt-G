@@ -9,26 +9,21 @@ import type { IngestCandidateResult } from "./types";
 
 /**
  * Ingest a candidate from a LinkedIn PDF export or pasted profile text:
- * extract text → normalize to a `CandidateProfile` via Claude → persist.
- * Accepts `FormData` with a `file` (PDF) and/or a `text` field.
+ * extract text → normalize to a `CandidateProfile` via Claude → persist
+ * (decomposed into the relational candidate + child tables).
  */
 export async function ingestCandidate(
   formData: FormData,
 ): Promise<IngestCandidateResult> {
   try {
-    const rawText = await resolveRawText(formData);
+    const { rawText, resumeFilename } = await resolveSource(formData);
     if (!rawText.trim()) {
       return { success: false, error: "Provide a PDF file or paste profile text." };
     }
 
     const profile = await normalizeCandidate(rawText);
     const orgId = await getCurrentOrgId();
-    const candidate = await createCandidate(orgId, {
-      name: profile.name,
-      headline: profile.headline,
-      rawText,
-      profile,
-    });
+    const { candidate } = await createCandidate(orgId, { rawText, profile, resumeFilename });
 
     return { success: true, candidateId: candidate.id };
   } catch (err) {
@@ -36,14 +31,16 @@ export async function ingestCandidate(
   }
 }
 
-async function resolveRawText(formData: FormData): Promise<string> {
+async function resolveSource(
+  formData: FormData,
+): Promise<{ rawText: string; resumeFilename?: string }> {
   const file = formData.get("file");
   if (file instanceof File && file.size > 0) {
     const buffer = Buffer.from(await file.arrayBuffer());
-    return extractTextFromPdf(buffer);
+    return { rawText: await extractTextFromPdf(buffer), resumeFilename: file.name };
   }
   const text = formData.get("text");
-  return typeof text === "string" ? text : "";
+  return { rawText: typeof text === "string" ? text : "" };
 }
 
 function describeError(err: unknown): string {

@@ -144,6 +144,18 @@ are exact hex; alpha values use 8-digit hex.
 - **Amber** (`#9a6a00`): In-progress state — "Evaluating" status, pending counts.
   ≈4.7:1 on white — at the AA floor; never render below 10px and always with a label.
 
+### Journey tags (Candidate Profile §02 only)
+
+The career-journey legend is the one sanctioned **four-color** set — each tag kind has
+a fixed hue, carried by a 10px dot + a tracked mono label (never color alone):
+
+- **Promotion** — green `#16653a`
+- **Stage transition** — ink `#0a0a0a`
+- **Function change** — amber `#9a6a00`
+- **Industry pivot** — violet `#7c3aed` (the only place violet appears in the system)
+
+These are quarantined to the timeline; they never bleed into the rest of the UI.
+
 ### Lines & fills
 
 - **Line** (`#0000001a`, rgba 0,0,0,.10): Hairline separators between list rows and
@@ -159,9 +171,10 @@ are exact hex; alpha values use 8-digit hex.
 
 ### Named Rules
 
-**The Quarantine Rule.** Green and amber appear ONLY as status, readiness score, or
-journey tag. A green that doesn't mean "ready/positive" or an amber that doesn't mean
-"in progress" is a bug. Everything else is ink, muted, white, and rules.
+**The Quarantine Rule.** Saturated color appears ONLY as status, readiness score, or
+journey tag. Green/amber outside "ready/positive" / "in progress" is a bug; the
+four-color journey legend (green · ink · amber · violet) lives *only* in the §02
+timeline. Everything else is ink, muted, white, and rules.
 
 **The No-Tint Rule.** The ground is pure `#ffffff` and ink is `#0a0a0a`. No warm/cool
 tinting, no off-white "for warmth." The report reads as paper and ink.
@@ -276,6 +289,24 @@ visible, active, and disabled states.
 - 3-up grid. Photo on top (real face; initials fallback), name (Barlow Condensed),
   title (DM Mono), short blurb (DM Sans muted), "VIEW PROFILE →" link. Flat, hairline
   or whitespace separation — no shadow.
+
+### Candidate Profile layout (Figma 1:477)
+
+- Two columns inside the content frame: a fixed **260px left rail** (the "External
+  Sources" list, top-aligned) + a **48px gutter** + the **908px report column** that
+  stacks the numbered sections. The rail is empty below the snapshot by design.
+- **Numbered sections** are contiguous (01, 02 …): a section with no data is omitted
+  and the indices renumber — they are a reading aid for *this* report, not fixed IDs.
+  Each section after the snapshot opens with a hairline top rule.
+- **Section head:** a DM Mono index in the left gutter (aligned to the report column's
+  left edge) + a Barlow Condensed uppercase title indented past it; optional mono lede.
+
+### Career-journey timeline (Candidate Profile §02)
+
+- Left-to-right cards (oldest → newest), 1px-ruled, joined by display-face `→` arrows.
+  Each card: mono period, Barlow org, body role, mono context tag. Cards marking a
+  transition add a hairline + a square mono **tag chip** (glyph + label in the tag-kind
+  color) and a one-line note. A four-dot legend keys the tag colors (see Journey tags).
 
 ### Readiness signal (Candidate Profile §05)
 

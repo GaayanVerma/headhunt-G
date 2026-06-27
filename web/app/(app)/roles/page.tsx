@@ -39,7 +39,7 @@ export default async function RolesPage() {
       title: role.title,
       ready,
       description: summarize(role.rawJd),
-      seniority: role.requirements?.seniority ?? null,
+      seniority: role.seniority ?? null,
       createdAt: dateFmt.format(new Date(role.createdAt)),
       count,
       countLabel: ready ? "Shortlisted" : "Evaluating",
