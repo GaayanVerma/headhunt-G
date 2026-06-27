@@ -12,6 +12,9 @@ const envSchema = z.object({
   AURORA_CLUSTER_ARN: z.string().min(1, "AURORA_CLUSTER_ARN is required"),
   AURORA_SECRET_ARN: z.string().min(1, "AURORA_SECRET_ARN is required"),
   AURORA_DATABASE: z.string().min(1).default("headhunt"),
+  // Private S3 bucket for résumé PDFs. Optional so the app boots before the
+  // bucket is provisioned; the storage layer throws clearly if used unset.
+  RESUME_BUCKET: z.string().min(1).optional(),
   // Anthropic API via the Vercel AI SDK; ANTHROPIC_API_KEY authenticates @ai-sdk/anthropic.
   ANTHROPIC_API_KEY: z.string().min(1, "ANTHROPIC_API_KEY is required"),
   ANTHROPIC_MODEL: z.string().min(1).default("claude-sonnet-4-6"),

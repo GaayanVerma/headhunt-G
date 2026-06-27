@@ -195,7 +195,8 @@ export const candidates = pgTable(
     narrative: text("narrative"), // §04 AI executive summary
     photoUrl: text("photo_url"),
     resumeFilename: text("resume_filename"),
-    resumeUrl: text("resume_url"),
+    resumeUrl: text("resume_url"), // vestigial — superseded by resumeKey; drop in a later contract migration
+    resumeKey: text("resume_key"), // S3 object key for the stored résumé PDF
     totalYearsExperience: real("total_years_experience"),
     rawText: text("raw_text").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

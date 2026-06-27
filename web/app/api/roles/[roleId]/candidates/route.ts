@@ -7,9 +7,10 @@ import { normalizeCandidate } from "@/lib/ai/normalizeCandidate";
 import { extractTextFromPdf, PdfExtractionError } from "@/lib/parsing/pdf";
 import { env } from "@/lib/env";
 import { getCurrentOrgId } from "@/lib/auth/session";
-import { createCandidate } from "@/lib/repositories/candidate";
+import { createCandidate, updateCandidate } from "@/lib/repositories/candidate";
 import { upsertEvaluation } from "@/lib/repositories/evaluation";
 import { findRoleById, roleRequirementsFromRow } from "@/lib/repositories/role";
+import { putResume } from "@/lib/storage/s3";
 import { candidateTextSchema, MAX_UPLOAD_BYTES } from "@/lib/validation/forms";
 
 export const runtime = "nodejs";
@@ -39,13 +40,15 @@ export async function POST(
 
   let rawText: string;
   let resumeFilename: string | undefined;
+  let resumeBuffer: Buffer | undefined;
   try {
     const file = form.get("file");
     if (file instanceof File && file.size > 0) {
       if (file.size > MAX_UPLOAD_BYTES) {
         return json({ success: false, error: "PDF is larger than 5 MB." }, 413);
       }
-      rawText = await extractTextFromPdf(Buffer.from(await file.arrayBuffer()));
+      resumeBuffer = Buffer.from(await file.arrayBuffer());
+      rawText = await extractTextFromPdf(resumeBuffer);
       resumeFilename = file.name;
     } else {
       const text = form.get("text");
@@ -71,6 +74,14 @@ export async function POST(
   try {
     const profile = await normalizeCandidate(rawText);
     const { candidate } = await createCandidate(orgId, { rawText, profile, resumeFilename });
+    if (resumeBuffer) {
+      try {
+        const resumeKey = await putResume({ orgId, candidateId: candidate.id, body: resumeBuffer });
+        await updateCandidate(orgId, candidate.id, { resumeKey });
+      } catch {
+        // Résumé storage is optional; the candidate is already created.
+      }
+    }
     const result = await evaluate(roleRequirementsFromRow(role), profile);
     const evaluation = await upsertEvaluation(orgId, {
       roleId,

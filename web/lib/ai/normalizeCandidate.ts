@@ -21,6 +21,7 @@ export async function normalizeCandidate(
   return generateStructured({
     model,
     schema: candidateProfileSchema,
+    json: true, // rich schema exceeds Anthropic's grammar limits; generate plain JSON
     system,
     prompt,
     onError: (issues) => new CandidateNormalizationError(issues),

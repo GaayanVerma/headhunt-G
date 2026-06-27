@@ -11,8 +11,8 @@ locals {
 
 # Trust Vercel's OIDC IdP (team issuer mode).
 resource "aws_iam_openid_connect_provider" "vercel" {
-  url             = "https://${local.vercel_issuer_host}"
-  client_id_list  = ["https://vercel.com/${var.vercel_team_slug}"]
+  url            = "https://${local.vercel_issuer_host}"
+  client_id_list = ["https://vercel.com/${var.vercel_team_slug}"]
   # AWS validates STS OIDC against its own trust store; thumbprint is no longer
   # used for verification but the API still wants a value.
   thumbprint_list = ["9e99a48a9960b14926bb7f3b02e22da2b0ab7280"]
@@ -73,6 +73,13 @@ data "aws_iam_policy_document" "app" {
     effect    = "Allow"
     actions   = ["secretsmanager:GetSecretValue"]
     resources = [aws_secretsmanager_secret.db.arn]
+  }
+
+  statement {
+    sid       = "ResumeBucketObjects"
+    effect    = "Allow"
+    actions   = ["s3:PutObject", "s3:GetObject"]
+    resources = ["${aws_s3_bucket.resumes.arn}/*"]
   }
   # Bedrock removed: the AI layer now calls the Anthropic API via the Vercel AI
   # SDK (ANTHROPIC_API_KEY), so the app role no longer needs bedrock:InvokeModel.

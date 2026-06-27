@@ -71,6 +71,21 @@ export const candidateProfileSchema = z.object({
   externalSources: z.array(externalSourceSchema).default([]),
 });
 
+/**
+ * Generation schema for the LLM call. Anthropic's structured-output grammar caps
+ * *optional* parameters at 24; defaulted arrays count as optional, which tips the
+ * strict schema over the limit. Marking the top-level collections required (the
+ * model emits `[]` when empty) keeps the grammar compilable, while validation
+ * still runs against {@link candidateProfileSchema} (lenient, default-filled).
+ */
+export const candidateProfileGenSchema = candidateProfileSchema.extend({
+  experiences: z.array(experienceSchema),
+  education: z.array(educationSchema),
+  skillGroups: z.array(skillGroupSchema),
+  projects: z.array(projectSchema),
+  externalSources: z.array(externalSourceSchema),
+});
+
 export type JourneyTag = z.infer<typeof journeyTag>;
 export type Experience = z.infer<typeof experienceSchema>;
 export type Education = z.infer<typeof educationSchema>;

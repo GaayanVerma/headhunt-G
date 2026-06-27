@@ -29,11 +29,23 @@ const EXAMPLE = `Example:
 Profile: "Ravi Patel, 34. SDE at Acme (Series A) 2019–2021, then promoted to Senior SDE 2021–Present; led the payments team. Python, Go, Kubernetes. github.com/ravipatel — pay-tools."
 Extract: name "Ravi Patel"; experiences [{ title "SDE", company "Acme", startDate "2019", endDate "2021", context "Series A" }, { title "Senior SDE", company "Acme", startDate "2021", endDate "Present", description "led the payments team", tag { kind "promotion", label "Promotion" } }]; skillGroups [{ label "Programming Languages", skills ["Python","Go"] }, { label "Platforms", skills ["Kubernetes"] }]; externalSources [{ category "GitHub", label "github.com/ravipatel", href "github.com/ravipatel", subtitle "pay-tools" }]. Drop the age (34). Do NOT invent a LinkedIn URL.`;
 
-const SYSTEM = buildExtractorSystem(
+const JSON_OUTPUT = `Respond with ONLY a single JSON object — no prose, no markdown code fence. Use exactly these keys (omit any optional string/number field you cannot fill; the five array keys are ALWAYS present, using [] when empty):
+{
+  "name": string, "headline": string, "location": string, "summary": string,
+  "narrative": string, "totalYearsExperience": number,
+  "experiences": [ { "title": string, "company": string, "startDate": string, "endDate": string, "description": string, "context": string, "tag": { "kind": "promotion"|"transition"|"function"|"pivot", "label": string }, "note": string } ],
+  "education": [ { "school": string, "degree": string, "field": string, "year": string } ],
+  "skillGroups": [ { "label": string, "skills": [string] } ],
+  "projects": [ { "name": string, "kind": string, "summary": string, "tech": [string], "href": string } ],
+  "externalSources": [ { "category": string, "label": string, "href": string, "subtitle": string } ]
+}
+Within each array item, title / school / label / name / summary / category / label / href and tag.kind + tag.label are required; the rest are optional and may be omitted.`;
+
+const SYSTEM = `${buildExtractorSystem(
   "You convert a candidate's raw LinkedIn / pasted profile text into one structured record — extracting the facts and adding light, grounded candidate-level analysis.",
   RULES,
   EXAMPLE,
-);
+)}\n\n${JSON_OUTPUT}`;
 
 /**
  * Build the system + user prompt for candidate normalization. The raw profile is
