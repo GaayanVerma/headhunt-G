@@ -1,0 +1,30 @@
+{
+  "user": { "email": "aman@s45.ai", "name": "Aman" },
+  "org": { "name": "S45" },
+  "role": {
+    "title": "Applied AI / LLM Engineer",
+    "rawJd": "At least 3 years of experience building applied ML or LLM based systems.\nStrong Python fundamentals and confidence working close to data and infra.\nPractical experience with RAG, embeddings, prompt routing and evaluation.\nFamiliarity with LangChain, LangGraph or similar orchestration patterns.\nComfort working in open problem spaces, with quick iteration and clear communication.\n\nWhat you will do: Build AI agents for document summarisation, extraction, validation and generation; design and maintain RAG pipelines (retrieval, indexing, evaluation); work with vector stores such as Pinecone, Weaviate or Elasticsearch; implement orchestration flows in Python using LangGraph or light custom frameworks; ship APIs and internal tools using FastAPI; collaborate with product, founders and banking teams to define what good looks like and measure it.\n\nBonus: experience with financial, legal or compliance grade documents.",
+    "seniority": "mid",
+    "minYearsExperience": 3,
+    "location": null,
+    "mustHaveSkills": [
+      "Python",
+      "Applied ML / LLM systems",
+      "RAG",
+      "embeddings",
+      "prompt routing",
+      "evaluation",
+      "LangChain / LangGraph"
+    ],
+    "niceToHaveSkills": ["FastAPI", "Pinecone", "Weaviate", "Elasticsearch", "compliance-grade documents"],
+    "domains": ["AI", "fintech", "banking"],
+    "responsibilities": [
+      "Build AI agents for document summarisation, extraction, validation and generation",
+      "Design and maintain RAG pipelines — retrieval, indexing and evaluation",
+      "Work with vector stores and search infrastructure",
+      "Implement orchestration flows in Python using LangGraph",
+      "Ship APIs and internal tools using FastAPI",
+      "Collaborate with product, founders and banking teams"
+    ]
+  }
+}

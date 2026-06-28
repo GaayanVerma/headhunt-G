@@ -1,0 +1,356 @@
+{
+  "candidates": {
+    "id": "gen_random_uuid()",
+    "org_id": "<org_id>",
+    "name": "Achintya Shankhdhar",
+    "headline": "Lead Machine Learning Engineer at Sprinklr | LLM Inference · Agentic Systems · Voice AI | ex-Simpplr, Skit, IBM Research",
+    "location": "Delhi, India",
+    "summary": "ML engineer with ~5 years who has consciously chosen startup environments throughout his career and attempted founding a startup. Joined Simpplr as 5th DS hire, promoted to Senior DS, now Lead MLE at Sprinklr (65% LLM cost reduction, 200x embedding throughput). Published at SocialNLP 2021. Interviewer flagged founder-oriented mindset and strong fit for early-stage.",
+    "narrative": "Achintya Shankhdhar is an ML engineer with approximately five years of post-graduation experience who has consciously chosen startup and high-ownership environments at every career turn — from IBM Research during undergrad, to voice AI at Skit, to joining Simpplr as the 5th data science hire, to his current Lead role at Sprinklr. He graduated from NSIT Delhi with a B.E. in Instrumentation and Control Engineering and pivoted fully into ML through self-directed research, publishing at SocialNLP 2021 before graduating. Critically, he has also attempted founding a startup himself — a signal the resume alone does not surface. His technical range is unusually wide: multilingual NLP and ASR at Skit, enterprise RAG and agentic systems at Simpplr, and GPU-level LLM inference optimization (65% cost reduction, 200x throughput gain) at Sprinklr. The interviewer explicitly flagged a founder-oriented mindset and noted he is motivated by the 0→1 journey and learning — not dissatisfaction or compensation. For an early-stage environment, the combination of production ML depth, consistent startup-environment choices, and a prior startup attempt makes him a meaningfully stronger fit than the resume alone suggests.",
+    "photo_url": null,
+    "resume_filename": "Achintya_resume_2026.pdf",
+    "resume_url": null,
+    "resume_key": null,
+    "total_years_experience": 5.0,
+    "raw_text": "Machine Learning Engineer with expertise in NLP, Speech Processing, LLM inference optimization, and agentic AI systems. Has consistently chosen startup and high-ownership environments, with experience spanning IBM Research, Qualcomm-adjacent voice AI (Skit/Vernacular.ai), Simpplr, and now Sprinklr. Interested in solving complex engineering problems and has attempted his own startup."
+  },
+
+  "candidate_education": [
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 0,
+      "school": "Netaji Subhas Institute of Technology (NSIT), Delhi",
+      "degree": "B.E.",
+      "field": "Instrumentation and Control Engineering",
+      "year": "2021"
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 1,
+      "school": "Delhi Public School, Dwarka",
+      "degree": "PCM + Computer Science",
+      "field": null,
+      "year": "2017"
+    }
+  ],
+
+  "candidate_experiences": [
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 0,
+      "title": "Intern",
+      "company": "LeanTrack: Student Startup Community",
+      "start_date": "Oct 2017",
+      "end_date": "Sep 2018",
+      "description": "Interned at a student startup community during undergraduate studies.",
+      "context": "Student Startup · During B.E.",
+      "tag_kind": "function",
+      "tag_label": "Internship",
+      "note": "Earliest signal of deliberate startup-environment preference"
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 1,
+      "title": "Undergraduate Researcher",
+      "company": "NSIT — Advance Process Control Lab",
+      "start_date": "May 2018",
+      "end_date": "Jul 2018",
+      "description": "Undergraduate research position at NSIT's Advance Process Control Lab.",
+      "context": "Research · During B.E.",
+      "tag_kind": "function",
+      "tag_label": "Research",
+      "note": null
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 2,
+      "title": "Autonomous Driving Software Engineer",
+      "company": "ARES Robotics Mars Rover NSIT",
+      "start_date": "Aug 2019",
+      "end_date": "Feb 2020",
+      "description": "Worked on path planning and depth-sensing system of the Mars Rover for ARES Robotics team at NSIT.",
+      "context": "Robotics · During B.E.",
+      "tag_kind": "function",
+      "tag_label": "Robotics",
+      "note": null
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 3,
+      "title": "Remote Research Assistant",
+      "company": "IBM Research India",
+      "start_date": "Jan 2020",
+      "end_date": "Feb 2021",
+      "description": "Designed state-of-the-art model for sarcasm and hate speech prediction from tweets, along with retweet count prediction using Shared-Private Multitask Deep Neural Network with Text and MetaData input. Research paper accepted at SocialNLP 2021, The 30th Web Conference.",
+      "context": "Research · During B.E.",
+      "tag_kind": "function",
+      "tag_label": "Research",
+      "note": "Published at SocialNLP 2021 @ The 30th Web Conference"
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 4,
+      "title": "Data Science Intern",
+      "company": "OYO",
+      "start_date": "May 2020",
+      "end_date": "Jun 2020",
+      "description": "Data Science internship at OYO.",
+      "context": "Startup · During B.E.",
+      "tag_kind": "function",
+      "tag_label": "Internship",
+      "note": null
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 5,
+      "title": "Machine Learning Intern",
+      "company": "Jio AI Centre of Excellence",
+      "start_date": "Jun 2020",
+      "end_date": "Jul 2020",
+      "description": "Built a sentiment analysis system for Indian languages using lexicon polarity and K-means clustering. Built Aspect Based Sentiment Analysis model for English and 19 Indian languages using Neural Dependency parsing and Knowledge graphs.",
+      "context": "Internship · During B.E.",
+      "tag_kind": "function",
+      "tag_label": "Internship",
+      "note": null
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 6,
+      "title": "Machine Learning Engineer",
+      "company": "Skit (Previously Vernacular.ai)",
+      "start_date": "May 2021",
+      "end_date": "Jun 2022",
+      "description": "Worked in the Spoken Language Understanding team developing user intent recognition and information extraction models for VIVA (Vernacular Intelligent Voice Agent). Designed New Intent Discovery system from live data improving intent recognition of voice bots by 5.2%. Developed ASR Noise tolerant NER parser for English and 4 Indian languages with 85% accuracy. Built a Python Package and Microservice for trainable Multimodal Language Identification from audio input with 95% precision.",
+      "context": "Startup · Voice AI",
+      "tag_kind": "transition",
+      "tag_label": "First Full-Time",
+      "note": null
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 7,
+      "title": "Data Scientist",
+      "company": "Simpplr",
+      "start_date": "Jun 2022",
+      "end_date": "Sep 2024",
+      "description": "Joined as the 5th data science team member. Established code quality guidelines and tools for efficient data annotation and benchmark dataset management. Reduced content moderation latency by 50% while achieving 10% improvement in model performance. Spearheaded development and deployment of a RAPTOR-based query engine for RAG on long-form documents, achieving 92% answer relevancy.",
+      "context": "Series C Startup · Early DS Hire",
+      "tag_kind": "transition",
+      "tag_label": "5th DS Hire",
+      "note": null
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 8,
+      "title": "Senior Data Scientist",
+      "company": "Simpplr",
+      "start_date": "Oct 2024",
+      "end_date": "Oct 2025",
+      "description": "Led Data Science and product development for Simpplr's AI assistant and ListenerSuite Products. Architected a multi-step planning Agent System for enterprise AI assistant incorporating RAG and query planning across structured and unstructured knowledge bases. Built and shipped Actions Service to recommend AI actions from search queries and extract parameters for execution. Developed Survey AI assistant and analytics using ReAct agents and RAG.",
+      "context": "Series C Startup",
+      "tag_kind": "promotion",
+      "tag_label": "Promotion",
+      "note": null
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 9,
+      "title": "Lead Machine Learning Engineer",
+      "company": "Sprinklr",
+      "start_date": "Oct 2025",
+      "end_date": null,
+      "description": "Leading inference engineering for LLM and embedding deployments, optimizing serving across NVIDIA GPUs, MIGs, and TPUs to minimize cost per request. Built org-wide observability for GPU utilization (GPU/SM/VRAM) and LLM performance (prefix cache hit rate, TTFT, inter-token latency, KV cache usage). Reduced LLM serving costs by up to 65% with no quality regression via quantization-aware training, prefix caching, speculative decoding, and batching. Re-engineered embedding serving for ~200x throughput gain using continuous batching and kernel fusion.",
+      "context": "Public Company · Lead",
+      "tag_kind": "transition",
+      "tag_label": "Big Co Lead",
+      "note": "65% cost reduction · 200x embedding throughput gain"
+    }
+  ],
+
+  "candidate_skill_groups": [
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 0,
+      "label": "Programming Languages",
+      "skills": ["Python", "SQL"]
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 1,
+      "label": "ML / DL Frameworks",
+      "skills": ["PyTorch", "TensorFlow", "Scikit-Learn", "Pandas", "Numpy", "NLTK", "Transformers"]
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 2,
+      "label": "LLM / Inference / Agents",
+      "skills": ["LLMs", "LlamaIndex", "Milvus", "RAG", "ReAct Agents", "Quantization-Aware Training", "Speculative Decoding", "Prefix Caching", "Continuous Batching", "Kernel Fusion"]
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 3,
+      "label": "MLOps & Infrastructure",
+      "skills": ["AWS", "Sagemaker", "Airflow", "Prefect", "Azure", "PostgreSQL", "MLOps"]
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 4,
+      "label": "NLP & Voice AI",
+      "skills": ["ASR", "NER", "Intent Recognition", "Multilingual NLP", "Aspect-Based Sentiment Analysis", "Multitask Learning", "PyAudio"]
+    }
+  ],
+
+  "candidate_projects": [
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 0,
+      "name": "Klang.ai",
+      "kind": "Open Source",
+      "summary": "A voice analytics toolkit for English performing sentiment analysis, NER, and emotion detection from audio files and live audio using DeepSpeech trained on Common Voice and DistilBERT, built with Python, TensorFlow, and PyAudio.",
+      "tech": ["DeepSpeech", "DistilBERT", "TensorFlow", "PyAudio", "Python"],
+      "href": null
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 1,
+      "name": "Brain Tumor Segmentation",
+      "kind": "Research",
+      "summary": "Used the BRATS 2013 dataset to build a brain tumor segmentation model from MRI scans. Created 2D slices from MRI data and designed a 2-path CNN model for segmentation using TensorFlow.",
+      "tech": ["TensorFlow", "CNN", "Medical Imaging"],
+      "href": null
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 2,
+      "name": "Speech Emotion Classification",
+      "kind": "Research",
+      "summary": "Extracted MFCC values from audio samples and used Convolutional Neural Networks to detect the emotional sentiment of audio from the MELD dataset.",
+      "tech": ["CNN", "MFCC", "PyTorch", "MELD Dataset"],
+      "href": null
+    }
+  ],
+
+  "candidate_external_sources": [
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 0,
+      "category": "LinkedIn",
+      "label": "Achintya Shankhdhar",
+      "href": "https://www.linkedin.com/in/achintya-shankhdhar/",
+      "subtitle": null
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 1,
+      "category": "GitHub",
+      "label": "AchintyaX",
+      "href": "https://github.com/AchintyaX",
+      "subtitle": null
+    },
+    {
+      "id": "gen_random_uuid()",
+      "candidate_id": "<candidate_id>",
+      "sort_order": 2,
+      "category": "Research",
+      "label": "Affect Classification in Tweets using Multi-task Deep Neural Networks",
+      "href": "https://dl.acm.org/doi/proceedings/10.1145/3442381",
+      "subtitle": "SocialNLP 2021 · The 30th Web Conference"
+    }
+  ],
+
+  "evaluations": {
+    "id": "gen_random_uuid()",
+    "org_id": "<org_id>",
+    "role_id": "<role_id>",
+    "candidate_id": "<candidate_id>",
+    "overall_score": 81,
+    "recommendation": "strong_match",
+    "decision": null,
+    "model": "claude-sonnet-4-6"
+  },
+
+  "evaluation_readiness": [
+    {
+      "id": "gen_random_uuid()",
+      "evaluation_id": "<evaluation_id>",
+      "dimension": "ownership",
+      "score": 80,
+      "summary": "Consistently chose high-ownership environments; attempted founding a startup; built open-source tooling independently",
+      "evidence": [
+        "Attempted founding his own startup — the strongest single ownership signal not visible on the resume",
+        "Joined Simpplr as the 5th data science team member and established org-wide code quality and annotation tooling",
+        "Built org-wide GPU/LLM observability infrastructure at Sprinklr as a self-directed initiative",
+        "Architected multi-step planning agent system end-to-end for Simpplr's enterprise assistant",
+        "Built Klang.ai as an independent open-source voice analytics toolkit — product-level side project",
+        "Interviewer explicitly noted 'strong ownership' and 'founder-oriented mindset' as defining traits"
+      ]
+    },
+    {
+      "id": "gen_random_uuid()",
+      "evaluation_id": "<evaluation_id>",
+      "dimension": "ambition",
+      "score": 82,
+      "summary": "Deliberately chosen startup path, startup founding attempt, and learning-driven motivation signal genuine founder-oriented ambition",
+      "evidence": [
+        "Attempted founding a startup — demonstrated willingness to take career risk beyond conventional employment",
+        "Consciously chose startup environments at every career stage: IBM Research, Skit, Simpplr (5th hire), now seeking early-stage",
+        "IBM Research assistantship during undergrad at NSIT — exceptional initiative for a non-IIT student",
+        "Harvard National MUN 2018 — part of highest award-winning Asian delegation in Boston",
+        "Grand Finalist at Smart India Hackathon (top 1,200 of 75,000+ teams)",
+        "Interviewer confirmed motivation is learning and 0→1 exposure, not dissatisfaction or compensation — conviction signal"
+      ]
+    },
+    {
+      "id": "gen_random_uuid()",
+      "evaluation_id": "<evaluation_id>",
+      "dimension": "execution",
+      "score": 80,
+      "summary": "Consistent quantified impact across latency, cost, throughput, and accuracy at every role",
+      "evidence": [
+        "Reduced LLM serving costs by 65% at Sprinklr with no quality regression via inference optimization stack",
+        "Achieved ~200x embedding throughput gain at Sprinklr using continuous batching and kernel fusion",
+        "Reduced content moderation latency 50% with 10% accuracy improvement at Simpplr",
+        "Built RAPTOR-based RAG engine achieving 92% answer relevancy on long-form documents at Simpplr",
+        "Improved voice bot intent recognition by 5.2% at Skit; built multilingual NER parser (85% accuracy, 5 languages)",
+        "Published SocialNLP 2021 paper during undergrad; promoted from DS to Senior DS at Simpplr within 2.5 years"
+      ]
+    },
+    {
+      "id": "gen_random_uuid()",
+      "evaluation_id": "<evaluation_id>",
+      "dimension": "learnability",
+      "score": 84,
+      "summary": "Instrumentation engineering graduate spanning robotics, NLP, voice AI, RAG, agents, and GPU inference across 5 years",
+      "evidence": [
+        "B.E. in Instrumentation & Control Engineering → self-directed pivot into NLP/ML via IBM Research during undergrad",
+        "ARES Robotics Mars Rover team → NLP research → voice AI → enterprise RAG → GPU inference engineering",
+        "Skit: built multilingual ASR/NER systems for 5 languages — deep technical breadth from first role",
+        "Simpplr: shifted from NLP to enterprise RAG, RAPTOR, multi-step agent planning, and ReAct agents",
+        "Sprinklr: mastered GPU-level inference — quantization-aware training, speculative decoding, KV cache, kernel fusion",
+        "Adopted cutting-edge LLM serving techniques (prefix caching, MIG partitioning, TPU optimization) at Lead level"
+      ]
+    }
+  ]
+}

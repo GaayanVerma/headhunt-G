@@ -1,0 +1,179 @@
+{
+  "$comment": "Data required to render the Candidate Profile view (web/app/(app)/roles/[roleId]/evaluations/[evaluationId]) — assembled by lib/profile/buildProfileView.ts from the relational tables in lib/db/schema.ts. Use this to prepare candidate data for SQL insertion.",
+  "page": "Candidate Profile",
+  "keyedOn": "A profile is shown per (candidate, evaluation). Candidate-level tables are role-independent; readiness / decision / overall_score come from the specific evaluation row.",
+  "tenancy": "Top-level rows (candidates, evaluations) carry org_id (Better Auth organization id, text). Child tables inherit the tenant via their parent FK. Every read is org-scoped.",
+  "ordering": "All *_child collections are returned ordered by sort_order ASC (0-based).",
+  "derivedAtRender": {
+    "readiness.band": "Derived from score, NOT stored: <40 Low, <60 Med, <85 High, else Exceptional.",
+    "readiness.barFill": "Bar width = score%. Not stored.",
+    "snapshot.facts": "Built from candidate scalars + candidate_education[0] + evaluation.overall_score (see section_01).",
+    "journey.period": "Display string `${start_date || '—'} — ${end_date || 'Now'}`.",
+    "resume.enabled": "Preview/Download enabled only when candidates.resume_key is present; href = /api/candidates/<id>/resume."
+  },
+  "insertOrder": [
+    "organization (exists already)",
+    "candidates",
+    "candidate_experiences / candidate_education / candidate_skill_groups / candidate_projects / candidate_external_sources (FK -> candidates.id)",
+    "roles (exists already)",
+    "evaluations (FK -> roles.id, candidates.id; UNIQUE(role_id, candidate_id))",
+    "evaluation_readiness (FK -> evaluations.id; UNIQUE(evaluation_id, dimension); exactly 4 rows)"
+  ],
+
+  "tables": {
+    "candidates": {
+      "purpose": "Role-independent candidate facts. One row per candidate.",
+      "columns": {
+        "id": { "type": "uuid", "pk": true, "default": "gen_random_uuid()" },
+        "org_id": { "type": "text", "nullable": false, "fk": "organization.id", "onDelete": "cascade" },
+        "name": { "type": "text", "nullable": true, "display": "§01 candidate name (falls back to 'Unnamed candidate')" },
+        "headline": { "type": "text", "nullable": true, "display": "§01 sub-title, e.g. 'Senior Backend Engineer · CRED'" },
+        "location": { "type": "text", "nullable": true, "display": "§01 fact: Location" },
+        "summary": { "type": "text", "nullable": true, "display": "shortlist card blurb (not shown on the profile body)" },
+        "narrative": { "type": "text", "nullable": true, "display": "§04 Candidate Narrative paragraph" },
+        "photo_url": { "type": "text", "nullable": true, "display": "§01 photo (initials fallback when null)" },
+        "resume_filename": { "type": "text", "nullable": true, "display": "§03 résumé filename label" },
+        "resume_url": { "type": "text", "nullable": true, "deprecated": true, "notes": "vestigial — superseded by resume_key" },
+        "resume_key": { "type": "text", "nullable": true, "display": "§03 enables Preview/Download (S3 object key)" },
+        "total_years_experience": { "type": "real", "nullable": true, "display": "§01 fact: Experience (formatted '5 yrs 8 mo')" },
+        "raw_text": { "type": "text", "nullable": false, "notes": "source text; not displayed" },
+        "created_at": { "type": "timestamptz", "default": "now()" },
+        "updated_at": { "type": "timestamptz", "default": "now()" }
+      }
+    },
+
+    "candidate_experiences": {
+      "purpose": "§02 career-timeline cards (jobs AND education milestones), ordered. Also the work history fed to the eval prompt.",
+      "fk": "candidate_id -> candidates.id (cascade)",
+      "columns": {
+        "id": { "type": "uuid", "pk": true, "default": "gen_random_uuid()" },
+        "candidate_id": { "type": "uuid", "nullable": false, "fk": "candidates.id", "onDelete": "cascade" },
+        "sort_order": { "type": "integer", "nullable": false, "default": 0, "notes": "oldest → newest" },
+        "title": { "type": "text", "nullable": false, "display": "card role (e.g. 'Senior Backend Engineer')" },
+        "company": { "type": "text", "nullable": true, "display": "card org (e.g. 'CRED'); falls back to title" },
+        "start_date": { "type": "text", "nullable": true, "notes": "freeform ('2019', 'Jan 2019')" },
+        "end_date": { "type": "text", "nullable": true, "notes": "freeform; 'Now' shown when null" },
+        "description": { "type": "text", "nullable": true, "notes": "role detail (eval prompt; not on the card)" },
+        "context": { "type": "text", "nullable": true, "display": "card context tag (e.g. 'Series F', 'Public', 'Education')" },
+        "tag_kind": { "type": "text", "nullable": true, "enum": ["promotion", "transition", "function", "pivot"], "display": "colored journey badge" },
+        "tag_label": { "type": "text", "nullable": true, "display": "badge label (e.g. 'Promotion')" },
+        "note": { "type": "text", "nullable": true, "display": "one-line note under the badge" }
+      }
+    },
+
+    "candidate_education": {
+      "purpose": "§01 snapshot facts (Graduation / Degree / Education use education[0]).",
+      "fk": "candidate_id -> candidates.id (cascade)",
+      "columns": {
+        "id": { "type": "uuid", "pk": true, "default": "gen_random_uuid()" },
+        "candidate_id": { "type": "uuid", "nullable": false, "fk": "candidates.id", "onDelete": "cascade" },
+        "sort_order": { "type": "integer", "nullable": false, "default": 0 },
+        "school": { "type": "text", "nullable": false, "display": "§01 fact: Education" },
+        "degree": { "type": "text", "nullable": true, "display": "§01 fact: Degree (joined with field)" },
+        "field": { "type": "text", "nullable": true, "display": "§01 fact: Degree (e.g. 'Information Science')" },
+        "year": { "type": "text", "nullable": true, "display": "§01 fact: Graduation" }
+      }
+    },
+
+    "candidate_skill_groups": {
+      "purpose": "§03 categorized skill chips.",
+      "fk": "candidate_id -> candidates.id (cascade)",
+      "columns": {
+        "id": { "type": "uuid", "pk": true, "default": "gen_random_uuid()" },
+        "candidate_id": { "type": "uuid", "nullable": false, "fk": "candidates.id", "onDelete": "cascade" },
+        "sort_order": { "type": "integer", "nullable": false, "default": 0 },
+        "label": { "type": "text", "nullable": false, "display": "group label (e.g. 'Programming Languages')" },
+        "skills": { "type": "text[]", "nullable": false, "default": "{}", "display": "chips in the group" }
+      }
+    },
+
+    "candidate_projects": {
+      "purpose": "§03 proof-of-work project cards.",
+      "fk": "candidate_id -> candidates.id (cascade)",
+      "columns": {
+        "id": { "type": "uuid", "pk": true, "default": "gen_random_uuid()" },
+        "candidate_id": { "type": "uuid", "nullable": false, "fk": "candidates.id", "onDelete": "cascade" },
+        "sort_order": { "type": "integer", "nullable": false, "default": 0 },
+        "name": { "type": "text", "nullable": false, "display": "project title" },
+        "kind": { "type": "text", "nullable": true, "display": "top-right tag (e.g. 'Internal', 'GitHub')" },
+        "summary": { "type": "text", "nullable": false, "display": "project description" },
+        "tech": { "type": "text[]", "nullable": false, "default": "{}", "display": "tech chips" },
+        "href": { "type": "text", "nullable": true, "display": "renders a 'View project ↗' link when present" }
+      }
+    },
+
+    "candidate_external_sources": {
+      "purpose": "Left sidebar 'External Sources' AND §06 External Proof cards (same rows, two placements).",
+      "fk": "candidate_id -> candidates.id (cascade)",
+      "columns": {
+        "id": { "type": "uuid", "pk": true, "default": "gen_random_uuid()" },
+        "candidate_id": { "type": "uuid", "nullable": false, "fk": "candidates.id", "onDelete": "cascade" },
+        "sort_order": { "type": "integer", "nullable": false, "default": 0 },
+        "category": { "type": "text", "nullable": false, "display": "e.g. 'GitHub', 'Medium', 'Research', 'LinkedIn'" },
+        "label": { "type": "text", "nullable": false, "display": "link text" },
+        "href": { "type": "text", "nullable": false, "display": "the URL (opened in a new tab)" },
+        "subtitle": { "type": "text", "nullable": true, "display": "small sub-label (e.g. 'Conference talk')" }
+      }
+    },
+
+    "evaluations": {
+      "purpose": "Per (role, candidate). Supplies §01 Readiness fact, §05 overall, §07 decision.",
+      "fk": "org_id -> organization.id; role_id -> roles.id; candidate_id -> candidates.id (all cascade)",
+      "unique": ["role_id", "candidate_id"],
+      "columns": {
+        "id": { "type": "uuid", "pk": true, "default": "gen_random_uuid()", "notes": "the [evaluationId] in the page URL" },
+        "org_id": { "type": "text", "nullable": false, "fk": "organization.id" },
+        "role_id": { "type": "uuid", "nullable": false, "fk": "roles.id" },
+        "candidate_id": { "type": "uuid", "nullable": false, "fk": "candidates.id" },
+        "overall_score": { "type": "integer", "nullable": false, "display": "§01 Readiness fact + §05 Overall; also drives shortlist ranking", "range": "0–100" },
+        "recommendation": { "type": "text", "nullable": false, "enum": ["strong_match", "possible_match", "weak_match", "not_a_match"], "display": "shortlist card (not on the profile body)" },
+        "decision": { "type": "text", "nullable": true, "enum": ["interested", "not_interested"], "display": "§07 selected decision (null = undecided)" },
+        "model": { "type": "text", "nullable": false, "notes": "generating model id; not displayed" },
+        "created_at": { "type": "timestamptz", "default": "now()" },
+        "updated_at": { "type": "timestamptz", "default": "now()" }
+      }
+    },
+
+    "evaluation_readiness": {
+      "purpose": "§05 Startup Readiness dimension cards. Exactly 4 rows per evaluation (one per dimension).",
+      "fk": "evaluation_id -> evaluations.id (cascade)",
+      "unique": ["evaluation_id", "dimension"],
+      "columns": {
+        "id": { "type": "uuid", "pk": true, "default": "gen_random_uuid()" },
+        "evaluation_id": { "type": "uuid", "nullable": false, "fk": "evaluations.id", "onDelete": "cascade" },
+        "dimension": { "type": "text", "nullable": false, "enum": ["ownership", "ambition", "execution", "learnability"], "display": "card title (mapped to 'Ownership & Proactivity', 'Ambition / Hunger / Drive', 'Execution & Growth Velocity', 'Learnability & Adaptability')" },
+        "score": { "type": "integer", "nullable": false, "display": "card score + bar; band derived", "range": "0–100" },
+        "summary": { "type": "text", "nullable": false, "display": "one-line dimension summary" },
+        "evidence": { "type": "text[]", "nullable": false, "default": "{}", "display": "'Supporting evidence' dashed bullets" }
+      }
+    }
+  },
+
+  "displayBySection": {
+    "sidebar_external_sources": { "source": "candidate_external_sources", "fields": ["category", "label", "href", "subtitle"] },
+    "section_01_snapshot": {
+      "photo": "candidates.photo_url",
+      "name": "candidates.name",
+      "title": "candidates.headline",
+      "facts": {
+        "Experience": "candidates.total_years_experience (formatted)",
+        "Location": "candidates.location",
+        "Graduation": "candidate_education[0].year",
+        "Degree": "candidate_education[0].degree (+ field)",
+        "Education": "candidate_education[0].school",
+        "Readiness": "evaluations.overall_score (`NN / 100`)"
+      }
+    },
+    "section_02_career_journey": { "source": "candidate_experiences", "fields": ["start_date", "end_date", "company", "title", "context", "tag_kind", "tag_label", "note"] },
+    "section_03_skills": { "source": "candidate_skill_groups", "fields": ["label", "skills"] },
+    "section_03_projects": { "source": "candidate_projects", "fields": ["name", "kind", "summary", "tech", "href"] },
+    "section_03_resume": { "source": "candidates", "fields": ["resume_filename", "resume_key"] },
+    "section_04_narrative": { "source": "candidates", "fields": ["narrative"] },
+    "section_05_startup_readiness": {
+      "overall": "evaluations.overall_score",
+      "dimensions": { "source": "evaluation_readiness", "fields": ["dimension", "score", "summary", "evidence"] }
+    },
+    "section_06_external_proof": { "source": "candidate_external_sources", "fields": ["category", "label", "href", "subtitle"] },
+    "section_07_decision": { "source": "evaluations", "fields": ["decision"] }
+  }
+}
