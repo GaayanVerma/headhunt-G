@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { updateCandidateAction } from "@/app/actions/admin/updateCandidate";
 import { JOURNEY_TAGS } from "@/lib/domain/profile";
 import type { CandidateWithDetail } from "@/lib/repositories/candidate";
+import { CandidatePhotoUpload } from "./CandidatePhotoUpload";
 import { CollectionEditor, type FieldDef, type Row } from "./CollectionEditor";
 
 const EXP_FIELDS: FieldDef[] = [
@@ -152,11 +153,13 @@ export function CandidateEditForm({ detail }: { detail: CandidateWithDetail }) {
           <label className="field-label" htmlFor="years">Total years experience</label>
           <input id="years" className="input" type="number" min={0} max={60} step="any" value={scalars.totalYearsExperience} onChange={setScalar("totalYearsExperience")} />
         </div>
-        <div className="field">
-          <label className="field-label" htmlFor="photo">Photo URL</label>
-          <input id="photo" className="input" value={scalars.photoUrl} onChange={setScalar("photoUrl")} />
-        </div>
       </div>
+      <CandidatePhotoUpload
+        candidateId={candidateId}
+        name={scalars.name || "Candidate"}
+        value={scalars.photoUrl}
+        onValueChange={(next) => setScalars((f) => ({ ...f, photoUrl: next }))}
+      />
       <div className="field">
         <label className="field-label" htmlFor="summary">Summary</label>
         <textarea id="summary" className="textarea admin-list" value={scalars.summary} onChange={setScalar("summary")} />

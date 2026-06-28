@@ -16,7 +16,7 @@ vi.mock("@aws-sdk/s3-request-presigner", () => ({ getSignedUrl: h.getSignedUrl }
 vi.mock("@/lib/aws-credentials", () => ({ awsCredentials: () => undefined }));
 vi.mock("@/lib/env", () => ({ env: { AWS_REGION: "us-east-1", RESUME_BUCKET: "test-bucket" } }));
 
-import { presignResumeUrl, putResume, resumeKey } from "./s3";
+import { getPhoto, photoKey, presignResumeUrl, putPhoto, putResume, resumeKey } from "./s3";
 
 describe("résumé storage", () => {
   beforeEach(() => {
@@ -40,5 +40,40 @@ describe("résumé storage", () => {
     const url = await presignResumeUrl("k", { download: true, filename: "cv.pdf" });
     expect(url).toBe("https://signed.example");
     expect(h.getSignedUrl).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("candidate photo storage", () => {
+  beforeEach(() => {
+    h.send.mockReset();
+    h.getSignedUrl.mockReset();
+  });
+
+  it("derives a tenant-partitioned key (one photo per candidate)", () => {
+    expect(photoKey("org-1", "cand-1")).toBe("photos/org-1/cand-1");
+  });
+
+  it("uploads with the given content type and returns the key", async () => {
+    h.send.mockResolvedValueOnce({});
+    const key = await putPhoto({
+      orgId: "org-1",
+      candidateId: "cand-1",
+      body: Buffer.from("img"),
+      contentType: "image/png",
+    });
+    expect(key).toBe("photos/org-1/cand-1");
+    expect(h.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the stored object back as bytes + its content type", async () => {
+    h.send.mockResolvedValueOnce({
+      Body: { transformToByteArray: async () => new Uint8Array([1, 2, 3]) },
+      ContentType: "image/png",
+    });
+    const out = await getPhoto("photos/org-1/cand-1");
+    expect(out.contentType).toBe("image/png");
+    expect(out.body).toBeInstanceOf(ArrayBuffer);
+    expect(Array.from(new Uint8Array(out.body))).toEqual([1, 2, 3]);
+    expect(h.send).toHaveBeenCalledTimes(1);
   });
 });

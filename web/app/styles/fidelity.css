@@ -1366,6 +1366,45 @@
 .admin-status.is-error {
   color: var(--color-red);
 }
+.photo-upload {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+.photo-upload-preview {
+  flex: none;
+  width: 72px;
+  aspect-ratio: 4 / 5;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-3);
+}
+.photo-upload-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-upload-initials {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-md);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+.photo-upload-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.photo-upload-url {
+  width: 100%;
+}
 .admin-page--wide {
   max-width: 1040px;
 }

@@ -27,6 +27,15 @@ export const candidateTextSchema = z
 /** Vercel serverless body limit is 4.5 MB; LinkedIn PDFs are well under this. */
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
+/** Candidate photo upload cap — comfortably under the serverless body limit. */
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+/**
+ * Accepted candidate-photo content types. SVG is intentionally excluded — it
+ * can carry scripts, and the photo is served from our origin via a redirect.
+ */
+export const PHOTO_MIME_TYPES: readonly string[] = ["image/jpeg", "image/png", "image/webp"];
+
 /** A list of non-empty trimmed strings (skills, domains, responsibilities, …). */
 const stringList = z.array(z.string().trim().min(1)).max(60);
 

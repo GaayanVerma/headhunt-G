@@ -46,6 +46,46 @@ export async function putResume(opts: {
   return key;
 }
 
+/** Deterministic object key: one photo per candidate, partitioned by tenant.
+ *  No extension — the stored Content-Type carries the format. */
+export function photoKey(orgId: string, candidateId: string): string {
+  return `photos/${orgId}/${candidateId}`;
+}
+
+/** Upload a candidate photo and return its object key. Stores the image's
+ *  Content-Type so presigned reads serve it back with the right type. */
+export async function putPhoto(opts: {
+  orgId: string;
+  candidateId: string;
+  body: Buffer;
+  contentType: string;
+}): Promise<string> {
+  const key = photoKey(opts.orgId, opts.candidateId);
+  await client().send(
+    new PutObjectCommand({
+      Bucket: bucket(),
+      Key: key,
+      Body: opts.body,
+      ContentType: opts.contentType,
+    }),
+  );
+  return key;
+}
+
+/** Read a candidate photo back as bytes + its stored Content-Type. Streamed
+ *  through our own origin (not a presigned redirect) so the profile `<img>`
+ *  stays same-origin and satisfies the `img-src 'self'` CSP. */
+export async function getPhoto(
+  key: string,
+): Promise<{ body: ArrayBuffer; contentType: string }> {
+  const out = await client().send(new GetObjectCommand({ Bucket: bucket(), Key: key }));
+  if (!out.Body) throw new Error("Empty S3 object body.");
+  const bytes = await out.Body.transformToByteArray();
+  const body = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(body).set(bytes);
+  return { body, contentType: out.ContentType ?? "application/octet-stream" };
+}
+
 /** A short-lived presigned GET URL — `inline` for preview, `attachment` for download. */
 export async function presignResumeUrl(
   key: string,
