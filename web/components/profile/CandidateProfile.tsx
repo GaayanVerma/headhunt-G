@@ -19,10 +19,12 @@ import { StartupReadiness } from "./StartupReadiness";
 export function CandidateProfile({
   view,
   backHref,
+  editHref,
   evaluationId,
 }: {
   view: CandidateProfileView;
   backHref: string;
+  editHref: string;
   evaluationId: string;
 }) {
   const sections: ReactNode[] = [];
@@ -71,9 +73,14 @@ export function CandidateProfile({
 
   return (
     <div className="profile">
-      <Link href={backHref} className="profile-back">
-        ← Back to shortlist
-      </Link>
+      <div className="profile-toprow">
+        <Link href={backHref} className="profile-back">
+          ← Back to shortlist
+        </Link>
+        <Link href={editHref} className="profile-back profile-edit">
+          Edit candidate →
+        </Link>
+      </div>
 
       <div className="profile-grid">
         <ProfileSidebar sources={view.externalSources} />

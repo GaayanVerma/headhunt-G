@@ -15,6 +15,7 @@ import {
   type CandidateSkillGroupRow,
 } from "@/lib/db/schema";
 import type { CandidateProfile } from "@/lib/domain/candidate";
+import type { CandidateCollectionsDto } from "@/lib/validation/forms";
 import { withRetry } from "./utils";
 
 /**
@@ -249,4 +250,91 @@ export async function updateCandidate(
       .returning(),
   );
   return rows[0] ?? null;
+}
+
+/**
+ * Replace ALL of a candidate's child collections in one transaction
+ * (delete-all + re-insert in array order as `sort_order`). Org-scoped: returns
+ * false when the candidate is not in the caller's org. Used by the admin editor.
+ */
+export async function setCandidateCollections(
+  orgId: string,
+  candidateId: string,
+  c: CandidateCollectionsDto,
+): Promise<boolean> {
+  const owner = await findCandidateRowById(orgId, candidateId);
+  if (!owner) return false;
+
+  await withRetry(() =>
+    db.transaction(async (tx) => {
+      await tx.delete(candidateExperiences).where(eq(candidateExperiences.candidateId, candidateId));
+      await tx.delete(candidateEducation).where(eq(candidateEducation.candidateId, candidateId));
+      await tx.delete(candidateSkillGroups).where(eq(candidateSkillGroups.candidateId, candidateId));
+      await tx.delete(candidateProjects).where(eq(candidateProjects.candidateId, candidateId));
+      await tx
+        .delete(candidateExternalSources)
+        .where(eq(candidateExternalSources.candidateId, candidateId));
+
+      if (c.experiences.length) {
+        await tx.insert(candidateExperiences).values(
+          c.experiences.map((e, i) => ({
+            candidateId,
+            sortOrder: i,
+            title: e.title,
+            company: e.company,
+            startDate: e.startDate,
+            endDate: e.endDate,
+            description: e.description,
+            context: e.context,
+            tagKind: e.tagKind,
+            tagLabel: e.tagLabel,
+            note: e.note,
+          })),
+        );
+      }
+      if (c.education.length) {
+        await tx.insert(candidateEducation).values(
+          c.education.map((e, i) => ({
+            candidateId,
+            sortOrder: i,
+            school: e.school,
+            degree: e.degree,
+            field: e.field,
+            year: e.year,
+          })),
+        );
+      }
+      if (c.skillGroups.length) {
+        await tx.insert(candidateSkillGroups).values(
+          c.skillGroups.map((g, i) => ({ candidateId, sortOrder: i, label: g.label, skills: g.skills })),
+        );
+      }
+      if (c.projects.length) {
+        await tx.insert(candidateProjects).values(
+          c.projects.map((p, i) => ({
+            candidateId,
+            sortOrder: i,
+            name: p.name,
+            kind: p.kind,
+            summary: p.summary,
+            tech: p.tech,
+            href: p.href,
+          })),
+        );
+      }
+      if (c.externalSources.length) {
+        await tx.insert(candidateExternalSources).values(
+          c.externalSources.map((s, i) => ({
+            candidateId,
+            sortOrder: i,
+            category: s.category,
+            label: s.label,
+            href: s.href,
+            subtitle: s.subtitle,
+          })),
+        );
+      }
+    }),
+  );
+  return true;
 }
