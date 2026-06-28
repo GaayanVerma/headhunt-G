@@ -72,6 +72,30 @@ export async function putPhoto(opts: {
   return key;
 }
 
+/** Deterministic object key: one avatar per user, in the shared private bucket. */
+export function avatarKey(userId: string): string {
+  return `avatars/${userId}`;
+}
+
+/** Upload a user avatar and return its object key. Stores the image's
+ *  Content-Type so presigned/streamed reads serve it back correctly. */
+export async function putAvatar(opts: {
+  userId: string;
+  body: Buffer;
+  contentType: string;
+}): Promise<string> {
+  const key = avatarKey(opts.userId);
+  await client().send(
+    new PutObjectCommand({
+      Bucket: bucket(),
+      Key: key,
+      Body: opts.body,
+      ContentType: opts.contentType,
+    }),
+  );
+  return key;
+}
+
 /** Read a candidate photo back as bytes + its stored Content-Type. Streamed
  *  through our own origin (not a presigned redirect) so the profile `<img>`
  *  stays same-origin and satisfies the `img-src 'self'` CSP. */

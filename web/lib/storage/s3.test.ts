@@ -16,7 +16,16 @@ vi.mock("@aws-sdk/s3-request-presigner", () => ({ getSignedUrl: h.getSignedUrl }
 vi.mock("@/lib/aws-credentials", () => ({ awsCredentials: () => undefined }));
 vi.mock("@/lib/env", () => ({ env: { AWS_REGION: "us-east-1", RESUME_BUCKET: "test-bucket" } }));
 
-import { getPhoto, photoKey, presignResumeUrl, putPhoto, putResume, resumeKey } from "./s3";
+import {
+  avatarKey,
+  getPhoto,
+  photoKey,
+  presignResumeUrl,
+  putAvatar,
+  putPhoto,
+  putResume,
+  resumeKey,
+} from "./s3";
 
 describe("résumé storage", () => {
   beforeEach(() => {
@@ -74,6 +83,27 @@ describe("candidate photo storage", () => {
     expect(out.contentType).toBe("image/png");
     expect(out.body).toBeInstanceOf(ArrayBuffer);
     expect(Array.from(new Uint8Array(out.body))).toEqual([1, 2, 3]);
+    expect(h.send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("user avatar storage", () => {
+  beforeEach(() => {
+    h.send.mockReset();
+  });
+
+  it("derives a per-user key", () => {
+    expect(avatarKey("user-1")).toBe("avatars/user-1");
+  });
+
+  it("uploads with the given content type and returns the key", async () => {
+    h.send.mockResolvedValueOnce({});
+    const key = await putAvatar({
+      userId: "user-1",
+      body: Buffer.from("img"),
+      contentType: "image/webp",
+    });
+    expect(key).toBe("avatars/user-1");
     expect(h.send).toHaveBeenCalledTimes(1);
   });
 });

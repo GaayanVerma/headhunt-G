@@ -1,15 +1,17 @@
 import Link from "next/link";
+import { Avatar } from "@/components/ui/Avatar";
 import { SessionMenu } from "@/components/ui/SessionMenu";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getActiveOrganization, getCurrentUser } from "@/lib/auth/session";
 
 // Per-request render so the nonce CSP can inject matching nonces.
 export const dynamic = "force-dynamic";
 
-/** Authenticated app shell — Fidelity header (wordmark · nav · founder · log out). */
+/** Authenticated app shell — Fidelity header (wordmark · nav · identity · log out). */
 export default async function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
+  const org = user ? await getActiveOrganization() : null;
   return (
     <div className="shell">
       <header className="app-header">
@@ -26,10 +28,13 @@ export default async function AppLayout({
         </div>
         {user && (
           <div className="app-header-right">
-            <span className="app-identity">
-              <span className="app-identity-role">Founder</span>
-              <span className="app-identity-org">Your Startup</span>
-            </span>
+            <Link href="/settings/profile" className="app-identity" aria-label="Account settings">
+              <span className="app-identity-text">
+                <span className="app-identity-role">{user.name}</span>
+                <span className="app-identity-org">{org?.name ?? "Your startup"}</span>
+              </span>
+              <Avatar name={user.name} src={user.image} size={36} />
+            </Link>
             <SessionMenu />
           </div>
         )}
