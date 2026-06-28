@@ -1305,6 +1305,68 @@
   outline-offset: 2px;
 }
 
+/* ---- Admin edit forms -------------------------------------------------- */
+.shortlist-head-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.admin-page {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+}
+.admin-head {
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+.admin-title {
+  margin-top: var(--space-2);
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: var(--leading-display);
+  color: var(--color-text-primary);
+}
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+.admin-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.admin-hint {
+  margin-left: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+.admin-list {
+  min-height: 6rem;
+}
+.admin-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.admin-status {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.admin-status.is-ok {
+  color: var(--color-green);
+}
+.admin-status.is-error {
+  color: var(--color-red);
+}
+
 /* ---- Profile responsive ------------------------------------------------ */
 @media (max-width: 64rem) {
   .profile-grid {

@@ -50,9 +50,14 @@ export default async function RoleDetailPage({ params, searchParams }: Props) {
           <h1 className="shortlist-title">{role.title}</h1>
           <p className="shortlist-lede">{summarize(role.rawJd)}</p>
         </div>
-        <Link className="btn btn--primary" href={`/roles/${roleId}/candidates/new`}>
-          + Add candidate
-        </Link>
+        <div className="shortlist-head-actions">
+          <Link className="btn btn--outline" href={`/admin/roles/${roleId}`}>
+            Edit role
+          </Link>
+          <Link className="btn btn--primary" href={`/roles/${roleId}/candidates/new`}>
+            + Add candidate
+          </Link>
+        </div>
       </div>
 
       {ready ? (
