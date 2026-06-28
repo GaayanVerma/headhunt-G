@@ -1,37 +1,34 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
+import { decideGate } from "@/lib/auth/gate";
 import { checkRateLimit, clientKeyFromHeaders } from "@/lib/rate-limit";
 
 /**
  * Auth gate (optimistic cookie check — Better Auth's recommended edge pattern)
- * + per-request nonce CSP + a rate limit on the AI invoke path. Pages redirect to
- * /login; API requests get 401 JSON. The active-org → /onboarding gate is enforced
- * server-side in getCurrentOrgId().
+ * + per-request nonce CSP + a rate limit on the AI invoke path. Logged-out
+ * visitors are redirected to /login (pages) or get 401 JSON (API). The routing
+ * decision lives in the pure, unit-tested decideGate().
+ *
+ * The reverse "logged-in users skip /login" redirect is deliberately NOT done
+ * here: an optimistic cookie-presence redirect away from /login would ping-pong
+ * with the server gate (which sends invalid sessions to /login) into an infinite
+ * loop once a cookie outlived its session. That redirect is now done on /login
+ * itself against a *validated* session. The active-org → /onboarding gate is
+ * likewise enforced server-side in getCurrentOrgId().
  */
 export function proxy(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   const hasSession = !!getSessionCookie(request);
 
-  // Logged-in users shouldn't see the login page — send them to the dashboard.
-  if (hasSession && pathname === "/login") {
-    return NextResponse.redirect(new URL("/roles", request.url));
+  const decision = decideGate({ pathname, hasSession });
+  if (decision.type === "json401") {
+    return NextResponse.json(
+      { success: false, error: "Not authenticated." },
+      { status: 401 },
+    );
   }
-
-  const isPublic =
-    pathname === "/login" ||
-    pathname === "/" ||
-    pathname.startsWith("/accept-invitation") ||
-    pathname.startsWith("/api/auth");
-  const isApi = pathname.startsWith("/api/") && !pathname.startsWith("/api/auth");
-
-  if (!isPublic && !hasSession) {
-    if (isApi) {
-      return NextResponse.json(
-        { success: false, error: "Not authenticated." },
-        { status: 401 },
-      );
-    }
-    return NextResponse.redirect(new URL("/login", request.url));
+  if (decision.type === "redirect") {
+    return NextResponse.redirect(new URL(decision.to, request.url));
   }
 
   // Guard the expensive Bedrock path: cap requests per client per window.
