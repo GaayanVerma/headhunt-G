@@ -3,3 +3,6 @@
 
 # macOS
 .DS_Store
+
+# Local planning/reference docs — removed from git history, kept on disk
+docs/
