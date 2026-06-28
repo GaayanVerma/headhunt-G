@@ -1,4 +1,9 @@
 import { z } from "zod";
+import { JOURNEY_TAGS } from "@/lib/domain/profile";
+
+/** Optional trimmed string: a non-empty value, or null to clear (forms send null for blanks). */
+const nstr = (max = 2000) => z.string().trim().min(1).max(max).nullish();
+const tagList = z.array(z.string().trim().min(1)).max(40);
 
 /** Body schema for POST /api/roles. */
 export const createRoleSchema = z.object({
@@ -42,3 +47,80 @@ export const updateRoleSchema = z.object({
 });
 
 export type UpdateRoleDto = z.infer<typeof updateRoleSchema>;
+
+/** Admin edit of a candidate's scalar fields (mirrors the `candidates` columns). */
+export const updateCandidateSchema = z.object({
+  name: nstr(200),
+  headline: nstr(300),
+  location: nstr(160),
+  summary: nstr(5000),
+  narrative: nstr(8000),
+  photoUrl: nstr(2000),
+  totalYearsExperience: z.number().min(0).max(60).nullish(),
+});
+
+export type UpdateCandidateDto = z.infer<typeof updateCandidateSchema>;
+
+/**
+ * Admin edit of a candidate's child collections. The whole set is replaced on
+ * save (delete-all + re-insert in `sort_order`), so each array is the full
+ * intended state. Tag kind/label are flat here (mapped to columns on write).
+ */
+export const candidateCollectionsSchema = z.object({
+  experiences: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1, "Experience needs a title").max(200),
+        company: nstr(200),
+        startDate: nstr(40),
+        endDate: nstr(40),
+        description: nstr(4000),
+        context: nstr(120),
+        tagKind: z.enum(JOURNEY_TAGS).nullish(),
+        tagLabel: nstr(80),
+        note: nstr(300),
+      }),
+    )
+    .max(60),
+  education: z
+    .array(
+      z.object({
+        school: z.string().trim().min(1, "Education needs a school").max(200),
+        degree: nstr(120),
+        field: nstr(120),
+        year: nstr(40),
+      }),
+    )
+    .max(40),
+  skillGroups: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1, "Skill group needs a label").max(120),
+        skills: tagList,
+      }),
+    )
+    .max(30),
+  projects: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, "Project needs a name").max(200),
+        kind: nstr(80),
+        summary: z.string().trim().min(1, "Project needs a summary").max(4000),
+        tech: tagList,
+        href: nstr(2000),
+      }),
+    )
+    .max(50),
+  externalSources: z
+    .array(
+      z.object({
+        category: z.string().trim().min(1, "Source needs a category").max(80),
+        label: z.string().trim().min(1, "Source needs a label").max(300),
+        href: z.string().trim().min(1, "Source needs a URL").max(2000),
+        subtitle: nstr(160),
+      }),
+    )
+    .max(50),
+});
+
+export type CandidateCollectionsDto = z.infer<typeof candidateCollectionsSchema>;

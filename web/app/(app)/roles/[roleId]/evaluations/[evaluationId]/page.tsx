@@ -30,6 +30,11 @@ export default async function EvaluationDetailPage({
   const view = buildProfileView(detail, evaluation, readiness);
 
   return (
-    <CandidateProfile view={view} backHref={`/roles/${roleId}`} evaluationId={evaluationId} />
+    <CandidateProfile
+      view={view}
+      backHref={`/roles/${roleId}`}
+      editHref={`/admin/candidates/${evaluation.candidateId}`}
+      evaluationId={evaluationId}
+    />
   );
 }

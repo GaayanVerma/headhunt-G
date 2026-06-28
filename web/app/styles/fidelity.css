@@ -1366,6 +1366,91 @@
 .admin-status.is-error {
   color: var(--color-red);
 }
+.admin-page--wide {
+  max-width: 1040px;
+}
+
+/* profile top row (back + edit) */
+.profile-toprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* ---- Collection (child-table) editor ----------------------------------- */
+.coll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+.coll-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.coll-title {
+  font-size: var(--text-lg);
+  line-height: 1;
+  color: var(--color-text-primary);
+}
+.coll-empty {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+.coll-card {
+  border: 1px solid var(--color-border);
+  padding: var(--space-4);
+}
+.coll-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+.coll-idx {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text-secondary);
+}
+.coll-card-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.coll-card-actions button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg);
+  border-radius: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  transition: border-color var(--duration-fast);
+}
+.coll-card-actions button:hover:not([disabled]) {
+  border-color: var(--color-text-primary);
+}
+.coll-card-actions button[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.coll-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+.coll-fields .field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.coll-fields .textarea {
+  min-height: 4rem;
+}
 
 /* ---- Profile responsive ------------------------------------------------ */
 @media (max-width: 64rem) {
