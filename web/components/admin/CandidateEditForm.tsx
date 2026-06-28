@@ -150,7 +150,7 @@ export function CandidateEditForm({ detail }: { detail: CandidateWithDetail }) {
         </div>
         <div className="field">
           <label className="field-label" htmlFor="years">Total years experience</label>
-          <input id="years" className="input" type="number" min={0} max={60} step="0.1" value={scalars.totalYearsExperience} onChange={setScalar("totalYearsExperience")} />
+          <input id="years" className="input" type="number" min={0} max={60} step="any" value={scalars.totalYearsExperience} onChange={setScalar("totalYearsExperience")} />
         </div>
         <div className="field">
           <label className="field-label" htmlFor="photo">Photo URL</label>
