@@ -112,6 +112,33 @@ describe("POST /api/roles/[roleId]/candidates", () => {
     expect(h.extractTextFromPdf).toHaveBeenCalledTimes(1);
   });
 
+  it("accepts a structured JSON file, skipping normalization", async () => {
+    h.findRoleById.mockResolvedValueOnce(ROLE);
+    h.createCandidate.mockResolvedValueOnce({ candidate: { id: "cand-json" } });
+    h.evaluate.mockResolvedValueOnce(RESULT);
+    h.upsert.mockResolvedValueOnce({ id: "eval-json" });
+
+    const fd = new FormData();
+    fd.append(
+      "file",
+      new File([JSON.stringify({ name: "Ada Lovelace" })], "candidate.json", {
+        type: "application/json",
+      }),
+    );
+    const res = await postForm(fd);
+
+    expect(res.status).toBe(201);
+    expect(h.normalize).not.toHaveBeenCalled();
+  });
+
+  it("422s when the uploaded .json file isn't valid JSON", async () => {
+    h.findRoleById.mockResolvedValueOnce(ROLE);
+    const fd = new FormData();
+    fd.append("file", new File(["not json"], "candidate.json", { type: "application/json" }));
+    const res = await postForm(fd);
+    expect(res.status).toBe(422);
+  });
+
   it("422s when the PDF cannot be parsed", async () => {
     h.findRoleById.mockResolvedValueOnce(ROLE);
     h.extractTextFromPdf.mockRejectedValueOnce(new PdfExtractionError("bad pdf"));

@@ -11,3 +11,10 @@
 # min_capacity             = 0
 # max_capacity             = 2
 # seconds_until_auto_pause = 3600
+
+# --- Required: Vercel OIDC federation -----------------------------------
+# vercel_team_slug has no default — it must match your Vercel team's slug
+# (the path segment in your team's dashboard URL) or the AWS role's trust
+# policy will trust the wrong Vercel team.
+vercel_team_slug    = "your-vercel-team-slug"
+# vercel_project_name = "headhunt"  # must already exist as a Vercel project

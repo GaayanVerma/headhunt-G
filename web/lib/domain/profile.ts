@@ -33,6 +33,14 @@ export interface SkillCategory {
   skills: string[];
 }
 
+/**
+ * Provenance for auto-derived project/external-source rows — lets the UI show
+ * an "extracted from GitHub" style badge instead of presenting derived data
+ * as if a human curated it. `manual` (or unset) means no badge.
+ */
+export const SOURCE_TYPES = ["github_repo", "resume_link", "manual"] as const;
+export type SourceType = (typeof SOURCE_TYPES)[number];
+
 /** A proof-of-work project card (§03). */
 export interface ProjectEntry {
   name: string;
@@ -40,6 +48,7 @@ export interface ProjectEntry {
   summary: string;
   tech: string[];
   href?: string; // when present, renders a "View project ↗" link
+  sourceType?: SourceType;
 }
 
 /** A downloadable/previewable résumé (§03). */
@@ -54,6 +63,7 @@ export interface ExternalSource {
   label: string; // "github.com/nehakapoor" / article title
   href: string;
   subtitle?: string; // "k8s-cost-insights" / "Conference talk"
+  sourceType?: SourceType;
 }
 
 /** The four startup-readiness dimensions (§05). */

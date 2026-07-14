@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CandidateJsonImportForm } from "@/components/candidates/CandidateJsonImportForm";
 import { CandidateUploadForm } from "@/components/candidates/CandidateUploadForm";
 import { getCurrentOrgId } from "@/lib/auth/session";
 import { findRoleById } from "@/lib/repositories/role";
@@ -36,6 +37,19 @@ export default async function AddCandidatePage({
         </div>
       </div>
       <CandidateUploadForm roleId={roleId} />
+
+      <div className="page-head" style={{ marginTop: "2rem" }}>
+        <div>
+          <h2 className="page-title" style={{ fontSize: "1.1rem" }}>
+            Import from extract (temporary)
+          </h2>
+          <p className="page-lede">
+            Pre-scored JSON from extract&apos;s export_to_headhunt.py — uses its scores as-is, no AI
+            re-normalization.
+          </p>
+        </div>
+      </div>
+      <CandidateJsonImportForm roleId={roleId} />
     </>
   );
 }

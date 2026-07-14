@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { JOURNEY_TAGS } from "./profile";
+import { JOURNEY_TAGS, SOURCE_TYPES } from "./profile";
 
 /**
  * The normalization contract: the structured object the LLM produces from raw
@@ -47,6 +47,7 @@ export const projectSchema = z.object({
   summary: z.string(),
   tech: z.array(z.string()).default([]),
   href: z.string().optional(),
+  sourceType: z.enum(SOURCE_TYPES).optional(),
 });
 
 export const externalSourceSchema = z.object({
@@ -54,6 +55,7 @@ export const externalSourceSchema = z.object({
   label: z.string(),
   href: z.string(),
   subtitle: z.string().optional(),
+  sourceType: z.enum(SOURCE_TYPES).optional(),
 });
 
 export const candidateProfileSchema = z.object({

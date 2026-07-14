@@ -1,5 +1,5 @@
 variable "region" {
-  description = "AWS region. Must support Aurora Serverless v2 and Bedrock Claude (us-east-1, us-west-2)."
+  description = "AWS region. Must support Aurora Serverless v2."
   type        = string
   default     = "us-east-1"
 }
@@ -49,13 +49,12 @@ variable "seconds_until_auto_pause" {
 # --- Vercel OIDC federation ---------------------------------------------
 
 variable "vercel_team_slug" {
-  description = "Vercel team slug — the path segment in your team URL (used in the OIDC issuer + sub claim)."
+  description = "Vercel team slug — the path segment in your team URL (used in the OIDC issuer + sub claim). No default: must match your actual Vercel team or the OIDC trust policy will point at the wrong team."
   type        = string
-  default     = "gokukuns-projects"
 }
 
 variable "vercel_project_name" {
-  description = "Vercel project name the deployed app runs as (scopes which project may assume the AWS role)."
+  description = "Vercel project name the deployed app runs as (scopes which project may assume the AWS role). Must already exist as a Vercel project — the OIDC sub claim references it by name."
   type        = string
   default     = "headhunt"
 }

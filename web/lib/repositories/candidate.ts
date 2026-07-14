@@ -164,6 +164,7 @@ export async function createCandidate(
             summary: pr.summary,
             tech: pr.tech,
             href: pr.href,
+            sourceType: pr.sourceType,
           })),
         );
       }
@@ -212,12 +213,14 @@ export function toCandidateProfile(d: CandidateWithDetail): CandidateProfile {
       summary: p.summary,
       tech: p.tech,
       href: p.href ?? undefined,
+      sourceType: p.sourceType ?? undefined,
     })),
     externalSources: d.externalSources.map((s) => ({
       category: s.category,
       label: s.label,
       href: s.href,
       subtitle: s.subtitle ?? undefined,
+      sourceType: s.sourceType ?? undefined,
     })),
   };
 }

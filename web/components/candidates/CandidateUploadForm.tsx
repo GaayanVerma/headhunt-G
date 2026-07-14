@@ -20,7 +20,7 @@ export function CandidateUploadForm({ roleId }: { roleId: string }) {
     const hasFile = file instanceof File && file.size > 0;
     const hasText = typeof text === "string" && text.trim().length > 0;
     if (!hasFile && !hasText) {
-      setError("Attach a PDF or paste the candidate's profile text.");
+      setError("Attach a PDF/JSON file or paste the candidate's profile text.");
       return;
     }
 
@@ -50,16 +50,19 @@ export function CandidateUploadForm({ roleId }: { roleId: string }) {
   return (
     <form className="form" onSubmit={onSubmit}>
       <div className="field">
-        <label htmlFor="file">LinkedIn PDF export</label>
+        <label htmlFor="file">LinkedIn PDF export or structured JSON</label>
         <input
           id="file"
           name="file"
           type="file"
-          accept="application/pdf,.pdf"
+          accept="application/pdf,.pdf,application/json,.json"
           onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
         />
         <div className="field-foot">
-          <span>Use LinkedIn&apos;s &ldquo;Save to PDF&rdquo; export. Max 5&nbsp;MB.</span>
+          <span>
+            Use LinkedIn&apos;s &ldquo;Save to PDF&rdquo; export, or a candidate-profile JSON
+            file. Max 5&nbsp;MB.
+          </span>
           {fileName ? <span className="num">{fileName}</span> : null}
         </div>
       </div>
