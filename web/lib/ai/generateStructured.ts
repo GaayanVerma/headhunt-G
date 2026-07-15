@@ -70,12 +70,14 @@ export async function generateStructured<T>({
       });
       raw = output;
     }
-  } catch {
+  } catch (err) {
     // Model never produced parseable/schema-valid output within the retry budget.
+    console.error("generateStructured: generateText failed", err);
     throw fail([]);
   }
 
   const result = schema.safeParse(normalize ? normalize(raw) : raw);
   if (result.success) return result.data;
+  console.error("generateStructured: schema validation failed", result.error.issues);
   throw fail(result.error.issues);
 }
