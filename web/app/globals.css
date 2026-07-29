@@ -1,3 +1,17 @@
+/* Tailwind v4 — available for new work; the legacy stylesheets below still own
+   every existing screen.
+
+   Tailwind puts everything it emits into cascade layers (`theme`, `base`,
+   `components`, `utilities`). The five stylesheets imported after it are
+   UNLAYERED, and unlayered CSS beats every layer regardless of specificity or
+   source order.
+
+   Brand tokens are not registered as Tailwind theme keys, so utilities use
+   arbitrary values: `bg-[var(--color-surface-2)]`, `text-[var(--color-text-secondary)]`.
+   `font-sans` and `font-mono` are already on-brand — tokens.css overrides those
+   same variable names. */
+@import "tailwindcss";
+
 @import "./styles/tokens.css";
 @import "./styles/base.css";
 @import "./styles/components.css";

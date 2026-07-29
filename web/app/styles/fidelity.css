@@ -696,6 +696,14 @@
 }
 
 /* ---- External-sources rail (left gutter, top) -------------------------- */
+.profile-rail {
+  position: sticky;
+  top: 8rem; /* clears the sticky .app-header */
+  align-self: start; /* grid items stretch by default, which defeats sticky */
+  max-height: calc(100dvh - 6rem - var(--space-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .profile-rail-lede {
   margin-top: var(--space-2);
   color: var(--color-text-secondary);
