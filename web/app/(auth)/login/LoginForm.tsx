@@ -12,6 +12,8 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isSignup = mode === "signup";
+  
+  const canSubmit = email.trim() !== "" && password !== "" && (!isSignup || name.trim() !== "");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -97,7 +99,11 @@ export function LoginForm() {
                 {error}
               </p>
             )}
-            <button type="submit" className="btn btn--primary auth-submit" disabled={busy}>
+            <button
+              type="submit"
+              className="btn btn--primary auth-submit"
+              disabled={busy || !canSubmit}
+            >
               {busy ? "…" : isSignup ? "Create account" : "Log in"}
             </button>
           </form>
