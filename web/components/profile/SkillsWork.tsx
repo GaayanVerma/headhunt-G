@@ -1,4 +1,6 @@
+import { CircleCheckBig } from "lucide-react";
 import type { ProjectEntry, ResumeRef, SkillCategory } from "@/lib/domain/profile";
+import { techKey } from "@/lib/utils";
 import { SectionHead } from "./SectionHead";
 
 function ProjectCard({ project }: { project: ProjectEntry }) {
@@ -42,6 +44,9 @@ export function SkillsWork({
   const hasSkills = skillCategories.length > 0;
   if (!hasSkills && projects.length === 0 && !resume) return null;
 
+  /** Skills backed by a project's tech stack — marked with a green tick. */
+  const provenTech = new Set(projects.flatMap((p) => p.tech).map(techKey));
+
   return (
     <section className="profile-section" aria-labelledby="skills-heading">
       <SectionHead number={number} title="Skills, Expertise & Work" />
@@ -52,11 +57,18 @@ export function SkillsWork({
             <div className="skill-cat" key={cat.label}>
               <span className="skill-cat-label">{cat.label}</span>
               <div className="skill-chips">
-                {cat.skills.map((skill) => (
-                  <span className="chip" key={skill}>
-                    {skill}
-                  </span>
-                ))}
+                {cat.skills.map((skill) => {
+                  const proven = provenTech.has(techKey(skill));
+                  
+                  return (
+                    <span className={"chip"} key={skill}>
+                      {proven ? (
+                        <CircleCheckBig className="chip-tick" size={14} aria-label="Used in a project" />
+                      ) : null}
+                      {skill}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           ))}

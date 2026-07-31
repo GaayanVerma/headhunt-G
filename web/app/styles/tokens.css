@@ -22,6 +22,7 @@
 
   /* Signal — status + scores ONLY (the Quarantine Rule) */
   --color-green: #16653a; /* shortlist-ready / positive / readiness fill */
+  --color-green-light: #089B28;
   --color-amber: #9a6a00; /* evaluating / in-progress */
   --color-red: #a3331f; /* negative / low (no Figma source yet — flagged) */
 

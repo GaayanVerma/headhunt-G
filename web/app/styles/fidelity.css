@@ -985,6 +985,12 @@
   gap: var(--space-2);
   margin-top: var(--space-3);
 }
+
+.chip-tick {
+  flex: none;
+  color: var(--color-green-light);
+}
+
 .profile-subhead {
   margin-top: var(--space-10);
   font-size: 1.5rem;
