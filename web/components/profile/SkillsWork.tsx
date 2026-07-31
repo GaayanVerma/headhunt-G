@@ -1,6 +1,10 @@
 import { CircleCheckBig } from "lucide-react";
-import type { ProjectEntry, ResumeRef, SkillCategory } from "@/lib/domain/profile";
-import { techKey } from "@/lib/utils";
+import type {
+  ProjectEntry,
+  ResumeRef,
+  SkillCategory
+} from "@/lib/domain/profile";
+import { cn, techKey } from "@/lib/utils";
 import { SectionHead } from "./SectionHead";
 
 function ProjectCard({ project }: { project: ProjectEntry }) {
@@ -8,7 +12,9 @@ function ProjectCard({ project }: { project: ProjectEntry }) {
     <article className="pcard">
       <div className="pcard-head">
         <h4 className="pcard-name">{project.name}</h4>
-        {project.kind ? <span className="pcard-kind">{project.kind}</span> : null}
+        {project.kind ? (
+          <span className="pcard-kind">{project.kind}</span>
+        ) : null}
       </div>
       <p className="pcard-summary">{project.summary}</p>
       {project.tech.length > 0 ? (
@@ -21,7 +27,12 @@ function ProjectCard({ project }: { project: ProjectEntry }) {
         </div>
       ) : null}
       {project.href ? (
-        <a className="pcard-link" href={project.href} target="_blank" rel="noreferrer">
+        <a
+          className="pcard-link"
+          href={project.href}
+          target="_blank"
+          rel="noreferrer"
+        >
           View project ↗
         </a>
       ) : null}
@@ -34,7 +45,7 @@ export function SkillsWork({
   number,
   skillCategories,
   projects,
-  resume,
+  resume
 }: {
   number: string;
   skillCategories: SkillCategory[];
@@ -51,6 +62,25 @@ export function SkillsWork({
     <section className="profile-section" aria-labelledby="skills-heading">
       <SectionHead number={number} title="Skills, Expertise & Work" />
 
+      {hasSkills && (
+        <div
+          className={cn(
+            "mb-6 mt-8 flex w-full py-2 px-3 items-center gap-6 rounded-[4px]",
+            "chip meta"
+          )}
+        >
+          <span className="uppercase font-medium text-black">key:</span>
+          <div className="flex items-center gap-2">
+            <CircleCheckBig
+              className="chip-tick"
+              size={14}
+              aria-label="Used in a project"
+            />
+            <span className="uppercase">github verified</span>
+          </div>
+        </div>
+      )}
+
       {hasSkills ? (
         <div className="profile-skills">
           {skillCategories.map((cat) => (
@@ -59,11 +89,15 @@ export function SkillsWork({
               <div className="skill-chips">
                 {cat.skills.map((skill) => {
                   const proven = provenTech.has(techKey(skill));
-                  
+
                   return (
                     <span className={"chip"} key={skill}>
                       {proven ? (
-                        <CircleCheckBig className="chip-tick" size={14} aria-label="Used in a project" />
+                        <CircleCheckBig
+                          className="chip-tick"
+                          size={14}
+                          aria-label="Used in a project"
+                        />
                       ) : null}
                       {skill}
                     </span>
@@ -93,20 +127,37 @@ export function SkillsWork({
             <span className="resume-file">{resume.filename}</span>
             <div className="resume-actions">
               {resume.href ? (
-                <a className="btn btn--outline btn--compact" href={resume.href} target="_blank" rel="noreferrer">
+                <a
+                  className="btn btn--outline btn--compact"
+                  href={resume.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   Preview
                 </a>
               ) : (
-                <button className="btn btn--outline btn--compact" type="button" disabled>
+                <button
+                  className="btn btn--outline btn--compact"
+                  type="button"
+                  disabled
+                >
                   Preview
                 </button>
               )}
               {resume.href ? (
-                <a className="btn btn--outline btn--compact" href={resume.href} download>
+                <a
+                  className="btn btn--outline btn--compact"
+                  href={resume.href}
+                  download
+                >
                   Download
                 </a>
               ) : (
-                <button className="btn btn--outline btn--compact" type="button" disabled>
+                <button
+                  className="btn btn--outline btn--compact"
+                  type="button"
+                  disabled
+                >
                   Download
                 </button>
               )}
