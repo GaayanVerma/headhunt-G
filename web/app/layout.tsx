@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, DM_Mono, DM_Sans } from "next/font/google";
 import "./globals.css";
+import { cn } from "@/lib/utils";
 
 // Display — heavy condensed gothic masthead, always uppercase.
 const barlow = Barlow_Condensed({
@@ -44,7 +45,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${barlow.variable} ${dmSans.variable} ${dmMono.variable}`}
+      className={cn(barlow.variable, dmSans.variable, dmMono.variable)}
     >
       <body>
         <a href="#main" className="skip-link">

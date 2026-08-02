@@ -1,5 +1,28 @@
-@import "./styles/tokens.css";
-@import "./styles/base.css";
-@import "./styles/components.css";
-@import "./styles/marketing.css";
-@import "./styles/fidelity.css";
+/* Tailwind v4 — available for new work; the legacy stylesheets below still own
+   every existing screen.
+
+   The layer order below is the whole migration story. Tailwind emits `theme`,
+   `base`, `components` and `utilities`; the five legacy sheets go into `legacy`,
+   slotted between `components` and `utilities`. So:
+     - legacy beats Tailwind's preflight (`base`) — base.css keeps owning the reset;
+     - legacy beats `theme` — tokens.css keeps overriding Tailwind's default scale
+       where the names collide (`--font-sans`, `--text-sm`, `--radius-*`, …);
+     - utilities beat legacy — `my-8` on an element wins over `* { margin: 0 }`,
+       which is the point: you can reach for a utility without an `!` prefix.
+   Declaring the order up front matters. A bare `@layer legacy` would append
+   legacy AFTER utilities and invert all of this. Layer statements are the one
+   thing allowed to precede `@import`.
+
+   Brand tokens are not registered as Tailwind theme keys, so utilities use
+   arbitrary values: `bg-[var(--color-surface-2)]`, `text-[var(--color-text-secondary)]`.
+   `font-sans` and `font-mono` are already on-brand — tokens.css overrides those
+   same variable names. */
+@layer theme, base, components, legacy, utilities;
+
+@import "tailwindcss";
+
+@import "./styles/tokens.css" layer(legacy);
+@import "./styles/base.css" layer(legacy);
+@import "./styles/components.css" layer(legacy);
+@import "./styles/marketing.css" layer(legacy);
+@import "./styles/fidelity.css" layer(legacy);

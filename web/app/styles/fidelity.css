@@ -231,15 +231,9 @@
 
 /* ---- Chips ------------------------------------------------------------- */
 .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 5px 10px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 0;
-  background: var(--color-bg);
-  color: var(--color-text-primary);
-  font-size: var(--text-sm);
+  @apply inline-flex items-center gap-(--space-1) px-2.5 py-1.25
+    border border-(--color-border-strong) rounded-none
+    bg-(--color-bg) text-(--color-text-primary) text-(length:--text-sm);
 }
 
 /* ---- Status pill (status + meta) --------------------------------------- */
@@ -696,6 +690,14 @@
 }
 
 /* ---- External-sources rail (left gutter, top) -------------------------- */
+.profile-rail {
+  position: sticky;
+  top: 8rem; /* clears the sticky .app-header */
+  align-self: start; /* grid items stretch by default, which defeats sticky */
+  max-height: calc(100dvh - 6rem - var(--space-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .profile-rail-lede {
   margin-top: var(--space-2);
   color: var(--color-text-secondary);
@@ -961,7 +963,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-6) 40px;
-  margin-top: var(--space-8);
 }
 .skill-cat-label {
   display: block;
@@ -977,6 +978,12 @@
   gap: var(--space-2);
   margin-top: var(--space-3);
 }
+
+.chip-tick {
+  flex: none;
+  color: var(--color-green-light);
+}
+
 .profile-subhead {
   margin-top: var(--space-10);
   font-size: 1.5rem;
