@@ -64,3 +64,32 @@ export function DecisionBar({
     </section>
   );
 }
+
+export function DecisionReadOnly({
+  number,
+  name,
+  value,
+}: {
+  number: string;
+  name: string;
+  value?: DecisionChoice | null;
+}) {
+  const label =
+    value === "interested"
+      ? `Interested in interviewing ${firstName(name)}.`
+      : value === "not_interested"
+        ? `Not interested in interviewing ${firstName(name)}.`
+        : `No decision recorded yet for ${firstName(name)}.`;
+
+  return (
+    <section className="profile-section" aria-labelledby="decision-heading">
+      <SectionHead number={number} title="Decision" />
+      <div className="decision-panel">
+        <div className="decision-prompt">
+          <span className="decision-kicker">HeadHunt&apos;s call</span>
+          <p className="decision-question">{label}</p>
+        </div>
+      </div>
+    </section>
+  );
+}

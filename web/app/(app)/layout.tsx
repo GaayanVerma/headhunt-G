@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { SessionMenu } from "@/components/ui/SessionMenu";
+import { can, Permission } from "@/lib/auth/permissions";
+import { platformRoleFromUser } from "@/lib/auth/role-resolution";
 import { getActiveOrganization, getCurrentUser } from "@/lib/auth/session";
 
 // Per-request render so the nonce CSP can inject matching nonces.
@@ -12,6 +14,9 @@ export default async function AppLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
   const org = user ? await getActiveOrganization() : null;
+  const isPlatformAdmin = Boolean(platformRoleFromUser(user));
+  const canCreateRole = Boolean(org && can(org.role, Permission.RoleCreate));
+
   return (
     <div className="shell">
       <header className="app-header">
@@ -22,7 +27,9 @@ export default async function AppLayout({
           {user && (
             <nav className="app-nav" aria-label="Primary">
               <Link href="/roles">Roles</Link>
-              <Link href="/roles/new">Create Role</Link>
+              {canCreateRole ? <Link href="/roles/new">Create Role</Link> : null}
+
+              {isPlatformAdmin ? <Link href="/dev-admin">Admin</Link> : null}
             </nav>
           )}
         </div>
