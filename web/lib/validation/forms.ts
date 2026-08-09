@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OrgRole } from "@/lib/auth/permissions";
 import { JOURNEY_TAGS } from "@/lib/domain/profile";
 
 /** Optional trimmed string: a non-empty value, or null to clear (forms send null for blanks). */
@@ -133,3 +134,7 @@ export const candidateCollectionsSchema = z.object({
 });
 
 export type CandidateCollectionsDto = z.infer<typeof candidateCollectionsSchema>;
+
+export const setMemberRoleSchema = z.object({
+  role: z.enum(OrgRole),
+});
