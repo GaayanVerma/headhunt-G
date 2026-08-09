@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   findEval: vi.fn(),
   upsert: vi.fn(),
   evaluate: vi.fn(),
+  authorize: vi.fn(),
 }));
 vi.mock("@/lib/env", () => ({ env: { ANTHROPIC_MODEL: "test-model" } }));
 vi.mock("@/lib/repositories/role", () => ({
@@ -21,13 +22,11 @@ vi.mock("@/lib/repositories/evaluation", () => ({
   upsertEvaluation: h.upsert,
 }));
 vi.mock("@/lib/ai/evaluate", () => ({ evaluate: h.evaluate }));
-// The route resolves the active org via the session seam; pin it for unit tests.
-vi.mock("@/lib/auth/session", () => ({
-  getCurrentOrgId: vi.fn(async () => "00000000-0000-4000-8000-0000000000aa"),
-}));
+// The route resolves the active org via the RBAC authorize() seam; pin it for unit tests.
+vi.mock("@/lib/auth/viewer", () => ({ authorize: h.authorize }));
 
 import { EvaluationEngineError } from "@/lib/ai/errors";
-import { POST } from "./route";
+import { POST } from "../route";
 
 const ROLE_ID = "11111111-1111-4111-8111-111111111111";
 const CAND_ID = "22222222-2222-4222-8222-222222222222";
@@ -53,6 +52,19 @@ const row = { id: "e1", roleId: ROLE_ID, candidateId: CAND_ID, ...result };
 describe("POST /api/evaluate", () => {
   beforeEach(() => {
     Object.values(h).forEach((fn) => fn.mockReset());
+    h.authorize.mockResolvedValue({
+      ok: true,
+      viewer: { orgId: "00000000-0000-4000-8000-0000000000aa" },
+    });
+  });
+
+  it("returns 403 without reading the cache when the caller lacks evaluation:create", async () => {
+    h.authorize.mockResolvedValueOnce({ ok: false, error: "denied" });
+    const res = await POST(post({ roleId: ROLE_ID, candidateId: CAND_ID }));
+    expect(res.status).toBe(403);
+    const json = (await res.json()) as { error: { code: string } };
+    expect(json.error.code).toBe("FORBIDDEN");
+    expect(h.findEval).not.toHaveBeenCalled();
   });
 
   it("returns a fresh cached evaluation without calling the model", async () => {

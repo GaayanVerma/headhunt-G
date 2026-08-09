@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { getCurrentOrgId } from "@/lib/auth/session";
+import { Permission } from "@/lib/auth/permissions";
+import { authorize } from "@/lib/auth/viewer";
 import { candidateProfileSchema } from "@/lib/domain/candidate";
 import { evaluationResultSchema } from "@/lib/domain/evaluation";
 import { createCandidate } from "@/lib/repositories/candidate";
@@ -34,7 +35,9 @@ export async function POST(
   ctx: { params: Promise<{ roleId: string }> },
 ): Promise<Response> {
   const { roleId } = await ctx.params;
-  const orgId = await getCurrentOrgId();
+  const auth = await authorize(Permission.CandidateCreate);
+  if (!auth.ok) return json({ success: false, error: auth.error }, 403);
+  const orgId = auth.viewer.orgId;
 
   const role = await findRoleById(orgId, roleId);
   if (!role) return json({ success: false, error: "Role not found." }, 404);

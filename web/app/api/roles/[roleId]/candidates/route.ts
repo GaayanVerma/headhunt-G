@@ -7,7 +7,8 @@ import { normalizeCandidate } from "@/lib/ai/normalizeCandidate";
 import { candidateProfileSchema, type CandidateProfile } from "@/lib/domain/candidate";
 import { extractTextFromPdf, PdfExtractionError } from "@/lib/parsing/pdf";
 import { env } from "@/lib/env";
-import { getCurrentOrgId } from "@/lib/auth/session";
+import { Permission } from "@/lib/auth/permissions";
+import { authorize } from "@/lib/auth/viewer";
 import { createCandidate, updateCandidate } from "@/lib/repositories/candidate";
 import { upsertEvaluation } from "@/lib/repositories/evaluation";
 import { findRoleById, roleRequirementsFromRow } from "@/lib/repositories/role";
@@ -32,7 +33,12 @@ export async function POST(
   ctx: { params: Promise<{ roleId: string }> },
 ): Promise<Response> {
   const { roleId } = await ctx.params;
-  const orgId = await getCurrentOrgId();
+  const auth = await authorize(Permission.CandidateCreate);
+  if (!auth.ok) return json({ success: false, error: auth.error }, 403);
+  if (!auth.viewer.can(Permission.EvaluationCreate)) {
+    return json({ success: false, error: "You don't have permission to do that." }, 403);
+  }
+  const orgId = auth.viewer.orgId;
 
   const role = await findRoleById(orgId, roleId);
   if (!role) return json({ success: false, error: "Role not found." }, 404);

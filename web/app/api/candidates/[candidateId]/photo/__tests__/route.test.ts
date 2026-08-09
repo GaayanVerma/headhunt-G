@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
-  orgId: vi.fn(),
+  authorize: vi.fn(),
   find: vi.fn(),
   update: vi.fn(),
   getPhoto: vi.fn(),
   put: vi.fn(),
 }));
-vi.mock("@/lib/auth/session", () => ({ getCurrentOrgId: h.orgId }));
+vi.mock("@/lib/auth/viewer", () => ({ authorize: h.authorize }));
 vi.mock("@/lib/repositories/candidate", () => ({
   findCandidateRowById: h.find,
   updateCandidate: h.update,
@@ -19,7 +19,7 @@ vi.mock("@/lib/storage/s3", () => ({
 }));
 
 import { MAX_PHOTO_BYTES } from "@/lib/validation/forms";
-import { GET, POST } from "./route";
+import { GET, POST } from "../route";
 
 const CID = "11111111-1111-4111-8111-111111111111";
 const PATH = `/api/candidates/${CID}/photo`;
@@ -40,10 +40,17 @@ function postReq(file?: File) {
 
 describe("GET /api/candidates/[candidateId]/photo", () => {
   beforeEach(() => {
-    h.orgId.mockReset();
+    h.authorize.mockReset();
     h.find.mockReset();
     h.getPhoto.mockReset();
-    h.orgId.mockResolvedValue("org-a");
+    h.authorize.mockResolvedValue({ ok: true, viewer: { orgId: "org-a" } });
+  });
+
+  it("403s without looking up the candidate when the caller lacks candidate:read", async () => {
+    h.authorize.mockResolvedValueOnce({ ok: false, error: "denied" });
+    const res = await GET(getReq(), ctx());
+    expect(res.status).toBe(403);
+    expect(h.find).not.toHaveBeenCalled();
   });
 
   it("404s when the candidate is not in the caller's org", async () => {
@@ -87,11 +94,18 @@ describe("GET /api/candidates/[candidateId]/photo", () => {
 
 describe("POST /api/candidates/[candidateId]/photo", () => {
   beforeEach(() => {
-    h.orgId.mockReset();
+    h.authorize.mockReset();
     h.find.mockReset();
     h.update.mockReset();
     h.put.mockReset();
-    h.orgId.mockResolvedValue("org-a");
+    h.authorize.mockResolvedValue({ ok: true, viewer: { orgId: "org-a" } });
+  });
+
+  it("403s without looking up the candidate when the caller lacks candidate:update", async () => {
+    h.authorize.mockResolvedValueOnce({ ok: false, error: "denied" });
+    const res = await postReq(imageFile());
+    expect(res.status).toBe(403);
+    expect(h.find).not.toHaveBeenCalled();
   });
 
   it("404s when the candidate is not in the caller's org", async () => {

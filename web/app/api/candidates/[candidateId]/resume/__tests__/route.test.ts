@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ orgId: vi.fn(), find: vi.fn(), presign: vi.fn() }));
-vi.mock("@/lib/auth/session", () => ({ getCurrentOrgId: h.orgId }));
+const h = vi.hoisted(() => ({ authorize: vi.fn(), find: vi.fn(), presign: vi.fn() }));
+vi.mock("@/lib/auth/viewer", () => ({ authorize: h.authorize }));
 vi.mock("@/lib/repositories/candidate", () => ({ findCandidateRowById: h.find }));
 vi.mock("@/lib/storage/s3", () => ({ presignResumeUrl: h.presign }));
 
-import { GET } from "./route";
+import { GET } from "../route";
 
 const CID = "11111111-1111-4111-8111-111111111111";
 const req = (url = `http://localhost/api/candidates/${CID}/resume`) => new Request(url);
@@ -13,10 +13,17 @@ const ctx = (candidateId = CID) => ({ params: Promise.resolve({ candidateId }) }
 
 describe("GET /api/candidates/[candidateId]/resume", () => {
   beforeEach(() => {
-    h.orgId.mockReset();
+    h.authorize.mockReset();
     h.find.mockReset();
     h.presign.mockReset();
-    h.orgId.mockResolvedValue("org-a");
+    h.authorize.mockResolvedValue({ ok: true, viewer: { orgId: "org-a" } });
+  });
+
+  it("403s without looking up the candidate when the caller lacks candidate:read", async () => {
+    h.authorize.mockResolvedValueOnce({ ok: false, error: "denied" });
+    const res = await GET(req(), ctx());
+    expect(res.status).toBe(403);
+    expect(h.find).not.toHaveBeenCalled();
   });
 
   it("404s when the candidate is not in the caller's org", async () => {

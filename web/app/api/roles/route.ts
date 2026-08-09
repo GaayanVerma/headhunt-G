@@ -1,6 +1,7 @@
 import { RoleStructuringError } from "@/lib/ai/errors";
 import { structureRole } from "@/lib/ai/structureRole";
-import { getCurrentOrgId } from "@/lib/auth/session";
+import { Permission } from "@/lib/auth/permissions";
+import { authorize } from "@/lib/auth/viewer";
 import { createRole } from "@/lib/repositories/role";
 import { createRoleSchema } from "@/lib/validation/forms";
 
@@ -13,6 +14,9 @@ function json(body: unknown, status: number): Response {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const auth = await authorize(Permission.RoleCreate);
+  if (!auth.ok) return json({ success: false, error: auth.error }, 403);
+
   let body: unknown;
   try {
     body = await request.json();
@@ -29,12 +33,11 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    const orgId = await getCurrentOrgId();
     const structured = await structureRole(parsed.data.rawJd);
     const requirements = parsed.data.title
       ? { ...structured, title: parsed.data.title }
       : structured;
-    const role = await createRole(orgId, { rawJd: parsed.data.rawJd, requirements });
+    const role = await createRole(auth.viewer.orgId, { rawJd: parsed.data.rawJd, requirements });
     return json({ success: true, data: { roleId: role.id } }, 201);
   } catch (err) {
     const error =
