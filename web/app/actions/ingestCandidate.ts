@@ -3,7 +3,8 @@
 import { CandidateNormalizationError } from "@/lib/ai/errors";
 import { normalizeCandidate } from "@/lib/ai/normalizeCandidate";
 import { extractTextFromPdf, PdfExtractionError } from "@/lib/parsing/pdf";
-import { getCurrentOrgId } from "@/lib/auth/session";
+import { Permission } from "@/lib/auth/permissions";
+import { authorize } from "@/lib/auth/viewer";
 import { createCandidate, updateCandidate } from "@/lib/repositories/candidate";
 import { putResume } from "@/lib/storage/s3";
 import type { IngestCandidateResult } from "./types";
@@ -18,6 +19,9 @@ import type { IngestCandidateResult } from "./types";
 export async function ingestCandidate(
   formData: FormData,
 ): Promise<IngestCandidateResult> {
+  const auth = await authorize(Permission.CandidateCreate);
+  if (!auth.ok) return { success: false, error: auth.error };
+
   try {
     const { rawText, resumeFilename, fileBuffer } = await resolveSource(formData);
     if (!rawText.trim()) {
@@ -25,7 +29,7 @@ export async function ingestCandidate(
     }
 
     const profile = await normalizeCandidate(rawText);
-    const orgId = await getCurrentOrgId();
+    const orgId = auth.viewer.orgId;
     const { candidate } = await createCandidate(orgId, { rawText, profile, resumeFilename });
 
     if (fileBuffer) {
