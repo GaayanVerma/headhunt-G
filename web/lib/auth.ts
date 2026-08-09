@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { organization } from "better-auth/plugins";
+import { ac, memberRole, ownerRole } from "@/lib/auth/betterAuthRoles";
 import { db } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
 import { env } from "@/lib/env";
@@ -30,6 +31,11 @@ export const auth = betterAuth({
   trustedOrigins,
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: { enabled: true },
+  user: {
+    additionalFields: {
+      platformRole: { type: "string", required: false, input: false },
+    },
+  },
   databaseHooks: {
     session: {
       create: {
@@ -47,5 +53,12 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [organization(), nextCookies()],
+  plugins: [
+    organization({
+      ac,
+      roles: { owner: ownerRole, member: memberRole },
+      creatorRole: "owner",
+    }),
+    nextCookies(),
+  ],
 });
