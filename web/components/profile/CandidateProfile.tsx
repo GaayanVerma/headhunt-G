@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AccessGuard } from "@/components/auth/AccessGuard";
+import { Permission } from "@/lib/auth/permissions";
 import type { CandidateProfileView } from "@/lib/domain/profile";
 import { CandidateNarrative } from "./CandidateNarrative";
 import { CareerJourney } from "./CareerJourney";
-import { DecisionBar } from "./DecisionBar";
+import { DecisionBar, DecisionReadOnly } from "./DecisionBar";
 import { ExternalProof } from "./ExternalProof";
 import { ProfileSidebar } from "./ProfileSidebar";
 import { SkillsWork } from "./SkillsWork";
@@ -24,7 +26,7 @@ export function CandidateProfile({
 }: {
   view: CandidateProfileView;
   backHref: string;
-  editHref: string;
+  editHref?: string;
   evaluationId: string;
 }) {
   const sections: ReactNode[] = [];
@@ -61,14 +63,22 @@ export function CandidateProfile({
     );
   }
   sections.push(<ExternalProof key="proof" number={next()} sources={view.externalSources} />);
+  const decisionNumber = next();
   sections.push(
-    <DecisionBar
+    <AccessGuard
       key="decision"
-      number={next()}
-      evaluationId={evaluationId}
-      name={view.name}
-      initial={view.decision}
-    />,
+      require={Permission.EvaluationDecide}
+      fallback={
+        <DecisionReadOnly number={decisionNumber} name={view.name} value={view.decision} />
+      }
+    >
+      <DecisionBar
+        number={decisionNumber}
+        evaluationId={evaluationId}
+        name={view.name}
+        initial={view.decision}
+      />
+    </AccessGuard>,
   );
 
   return (
@@ -77,9 +87,11 @@ export function CandidateProfile({
         <Link href={backHref} className="profile-back">
           ← Back to shortlist
         </Link>
-        <Link href={editHref} className="profile-back profile-edit">
-          Edit candidate →
-        </Link>
+        {editHref ? (
+          <Link href={editHref} className="profile-back profile-edit">
+            Edit candidate →
+          </Link>
+        ) : null}
       </div>
 
       <div className="profile-grid">

@@ -2,6 +2,7 @@ import {
   boolean,
   index,
   integer,
+  pgEnum,
   pgTable,
   real,
   text,
@@ -10,6 +11,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { PlatformRole } from "@/lib/auth/permissions";
 import type { Recommendation } from "@/lib/domain/evaluation";
 import type { DecisionChoice, JourneyTagKind, ReadinessKey, SourceType } from "@/lib/domain/profile";
 
@@ -19,12 +21,15 @@ import type { DecisionChoice, JourneyTagKind, ReadinessKey, SourceType } from "@
  * organization plugin owns multi-tenancy: orgs/members/invitations.
  * ------------------------------------------------------------------ */
 
+export const platformRoleEnum = pgEnum("platform_role", PlatformRole);
+
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
+  platformRole: platformRoleEnum("platform_role"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

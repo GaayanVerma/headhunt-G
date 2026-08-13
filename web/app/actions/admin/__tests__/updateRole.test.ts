@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ orgId: vi.fn(), update: vi.fn() }));
+const h = vi.hoisted(() => ({ authorize: vi.fn(), update: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/auth/session", () => ({ getCurrentOrgId: h.orgId }));
+vi.mock("@/lib/auth/viewer", () => ({ authorize: h.authorize }));
 vi.mock("@/lib/repositories/role", () => ({ updateRole: h.update }));
 
-import { updateRoleAction } from "./updateRole";
+import { updateRoleAction } from "../updateRole";
 
 const valid = {
   title: "Backend Engineer",
@@ -21,9 +21,16 @@ const valid = {
 
 describe("updateRoleAction", () => {
   beforeEach(() => {
-    h.orgId.mockReset();
+    h.authorize.mockReset();
     h.update.mockReset();
-    h.orgId.mockResolvedValue("org-a");
+    h.authorize.mockResolvedValue({ ok: true, viewer: { orgId: "org-a" } });
+  });
+
+  it("returns a permission error without touching the repo when denied", async () => {
+    h.authorize.mockResolvedValueOnce({ ok: false, error: "You don't have permission to do that." });
+    const res = await updateRoleAction("r1", valid);
+    expect(res).toEqual({ success: false, error: "You don't have permission to do that." });
+    expect(h.update).not.toHaveBeenCalled();
   });
 
   it("validates and saves, scoped to the caller's org", async () => {

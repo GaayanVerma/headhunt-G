@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getCurrentOrgId } from "@/lib/auth/session";
+import { Permission } from "@/lib/auth/permissions";
+import { authorize } from "@/lib/auth/viewer";
 import { setCandidateCollections, updateCandidate } from "@/lib/repositories/candidate";
 import { candidateCollectionsSchema, updateCandidateSchema } from "@/lib/validation/forms";
 import type { AdminActionResult } from "./updateRole";
@@ -22,12 +23,15 @@ export async function updateCandidateAction(
   candidateId: string,
   input: unknown,
 ): Promise<AdminActionResult> {
+  const auth = await authorize(Permission.CandidateUpdate);
+  if (!auth.ok) return { success: false, error: auth.error };
+
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
   try {
-    const orgId = await getCurrentOrgId();
+    const orgId = auth.viewer.orgId;
     const row = await updateCandidate(orgId, candidateId, parsed.data.scalars);
     if (!row) return { success: false, error: "Candidate not found." };
 

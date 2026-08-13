@@ -3,15 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   structureRole: vi.fn(),
   createRole: vi.fn(),
+  authorize: vi.fn(),
 }));
 vi.mock("@/lib/ai/structureRole", () => ({ structureRole: h.structureRole }));
 vi.mock("@/lib/repositories/role", () => ({ createRole: h.createRole }));
-vi.mock("@/lib/auth/session", () => ({
-  getCurrentOrgId: vi.fn(async () => "00000000-0000-4000-8000-0000000000aa"),
-}));
+vi.mock("@/lib/auth/viewer", () => ({ authorize: h.authorize }));
 
 import { RoleStructuringError } from "@/lib/ai/errors";
-import { POST } from "./route";
+import { POST } from "../route";
 
 function post(body: unknown, raw = false): Request {
   return new Request("http://localhost/api/roles", {
@@ -25,6 +24,17 @@ describe("POST /api/roles", () => {
   beforeEach(() => {
     h.structureRole.mockReset();
     h.createRole.mockReset();
+    h.authorize.mockReset();
+    h.authorize.mockResolvedValue({ ok: true, viewer: { orgId: "00000000-0000-4000-8000-0000000000aa" } });
+  });
+
+  it("returns 403 without structuring the JD when the caller lacks role:create", async () => {
+    h.authorize.mockResolvedValueOnce({ ok: false, error: "You don't have permission to do that." });
+    const res = await POST(
+      post({ title: "Backend Engineer", rawJd: "We need a backend engineer for payments." }),
+    );
+    expect(res.status).toBe(403);
+    expect(h.structureRole).not.toHaveBeenCalled();
   });
 
   it("rejects a non-JSON body with 400", async () => {

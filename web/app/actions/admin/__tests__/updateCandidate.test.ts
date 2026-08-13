@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ orgId: vi.fn(), updateCand: vi.fn(), setColl: vi.fn() }));
+const h = vi.hoisted(() => ({ authorize: vi.fn(), updateCand: vi.fn(), setColl: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/auth/session", () => ({ getCurrentOrgId: h.orgId }));
+vi.mock("@/lib/auth/viewer", () => ({ authorize: h.authorize }));
 vi.mock("@/lib/repositories/candidate", () => ({
   updateCandidate: h.updateCand,
   setCandidateCollections: h.setColl,
 }));
 
-import { updateCandidateAction } from "./updateCandidate";
+import { updateCandidateAction } from "../updateCandidate";
 
 const valid = {
   scalars: {
@@ -31,10 +31,17 @@ const valid = {
 
 describe("updateCandidateAction", () => {
   beforeEach(() => {
-    h.orgId.mockReset();
+    h.authorize.mockReset();
     h.updateCand.mockReset();
     h.setColl.mockReset();
-    h.orgId.mockResolvedValue("org-a");
+    h.authorize.mockResolvedValue({ ok: true, viewer: { orgId: "org-a" } });
+  });
+
+  it("returns a permission error without touching the repo when denied", async () => {
+    h.authorize.mockResolvedValueOnce({ ok: false, error: "You don't have permission to do that." });
+    const res = await updateCandidateAction("c1", valid);
+    expect(res).toEqual({ success: false, error: "You don't have permission to do that." });
+    expect(h.updateCand).not.toHaveBeenCalled();
   });
 
   it("validates, updates scalars and replaces collections (org-scoped)", async () => {

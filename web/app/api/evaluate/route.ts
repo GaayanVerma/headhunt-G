@@ -2,7 +2,8 @@ import { z } from "zod";
 import { EvaluationEngineError } from "@/lib/ai/errors";
 import { evaluate } from "@/lib/ai/evaluate";
 import { env } from "@/lib/env";
-import { getCurrentOrgId } from "@/lib/auth/session";
+import { Permission } from "@/lib/auth/permissions";
+import { authorize } from "@/lib/auth/viewer";
 import { findCandidateById, toCandidateProfile } from "@/lib/repositories/candidate";
 import {
   findEvaluationByRoleAndCandidate,
@@ -23,13 +24,16 @@ const bodySchema = z.object({
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
-type ErrorCode = "VALIDATION_ERROR" | "NOT_FOUND" | "ENGINE_ERROR";
+type ErrorCode = "FORBIDDEN" | "VALIDATION_ERROR" | "NOT_FOUND" | "ENGINE_ERROR";
 
 function errorResponse(code: ErrorCode, message: string, status: number): Response {
   return Response.json({ error: { code, message } }, { status });
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const auth = await authorize(Permission.EvaluationCreate);
+  if (!auth.ok) return errorResponse("FORBIDDEN", auth.error, 403);
+
   let rawBody: unknown;
   try {
     rawBody = await request.json();
@@ -46,9 +50,9 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
   const { roleId, candidateId } = parsed.data;
+  const orgId = auth.viewer.orgId;
 
   try {
-    const orgId = await getCurrentOrgId();
     const cached = await findEvaluationByRoleAndCandidate(orgId, roleId, candidateId);
     if (
       cached &&

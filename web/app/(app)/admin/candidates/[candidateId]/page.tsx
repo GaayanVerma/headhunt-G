@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CandidateEditForm } from "@/components/admin/CandidateEditForm";
-import { getCurrentOrgId } from "@/lib/auth/session";
+import { Permission } from "@/lib/auth/permissions";
+import { requirePermission } from "@/lib/auth/viewer";
 import { findCandidateById } from "@/lib/repositories/candidate";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +13,8 @@ export default async function AdminCandidateEditPage({
   params: Promise<{ candidateId: string }>;
 }) {
   const { candidateId } = await params;
-  const orgId = await getCurrentOrgId();
-  const detail = await findCandidateById(orgId, candidateId);
+  const viewer = await requirePermission(Permission.CandidateUpdate);
+  const detail = await findCandidateById(viewer.orgId, candidateId);
   if (!detail) notFound();
 
   return (

@@ -7,11 +7,10 @@ const h = vi.hoisted(() => ({
   normalize: vi.fn(),
   evaluate: vi.fn(),
   extractTextFromPdf: vi.fn(),
+  authorize: vi.fn(),
 }));
 vi.mock("@/lib/env", () => ({ env: { ANTHROPIC_MODEL: "test-model" } }));
-vi.mock("@/lib/auth/session", () => ({
-  getCurrentOrgId: vi.fn(async () => "00000000-0000-4000-8000-0000000000aa"),
-}));
+vi.mock("@/lib/auth/viewer", () => ({ authorize: h.authorize }));
 vi.mock("@/lib/repositories/role", () => ({
   findRoleById: h.findRoleById,
   roleRequirementsFromRow: (r: unknown) => r,
@@ -27,7 +26,7 @@ vi.mock("@/lib/parsing/pdf", () => ({
 
 import { CandidateNormalizationError, EvaluationEngineError } from "@/lib/ai/errors";
 import { PdfExtractionError } from "@/lib/parsing/pdf";
-import { POST } from "./route";
+import { POST } from "../route";
 
 const ROLE_ID = "11111111-1111-4111-8111-111111111111";
 const ROLE = { id: ROLE_ID, requirements: { title: "BE" } };
@@ -51,6 +50,27 @@ function textForm(text: string): FormData {
 describe("POST /api/roles/[roleId]/candidates", () => {
   beforeEach(() => {
     Object.values(h).forEach((fn) => fn.mockReset());
+    h.authorize.mockResolvedValue({
+      ok: true,
+      viewer: { orgId: "00000000-0000-4000-8000-0000000000aa", can: () => true },
+    });
+  });
+
+  it("returns 403 without finding the role when the caller lacks candidate:create", async () => {
+    h.authorize.mockResolvedValueOnce({ ok: false, error: "You don't have permission to do that." });
+    const res = await postForm(textForm("profile text"));
+    expect(res.status).toBe(403);
+    expect(h.findRoleById).not.toHaveBeenCalled();
+  });
+
+  it("returns 403 when the caller has candidate:create but not evaluation:create", async () => {
+    h.authorize.mockResolvedValueOnce({
+      ok: true,
+      viewer: { orgId: "00000000-0000-4000-8000-0000000000aa", can: () => false },
+    });
+    const res = await postForm(textForm("profile text"));
+    expect(res.status).toBe(403);
+    expect(h.findRoleById).not.toHaveBeenCalled();
   });
 
   it("404s when the role is not found", async () => {

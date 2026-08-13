@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RoleEditForm } from "@/components/admin/RoleEditForm";
-import { getCurrentOrgId } from "@/lib/auth/session";
+import { Permission } from "@/lib/auth/permissions";
+import { requirePermission } from "@/lib/auth/viewer";
 import { findRoleById } from "@/lib/repositories/role";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +13,8 @@ export default async function AdminRoleEditPage({
   params: Promise<{ roleId: string }>;
 }) {
   const { roleId } = await params;
-  const orgId = await getCurrentOrgId();
-  const role = await findRoleById(orgId, roleId);
+  const viewer = await requirePermission(Permission.RoleUpdate);
+  const role = await findRoleById(viewer.orgId, roleId);
   if (!role) notFound();
 
   return (

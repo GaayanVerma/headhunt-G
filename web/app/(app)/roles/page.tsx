@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { RolesList, type RoleListItem } from "@/components/roles/RolesList";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getCurrentOrgId } from "@/lib/auth/session";
+import { Permission } from "@/lib/auth/permissions";
+import { requirePermission } from "@/lib/auth/viewer";
 import { countEvaluationsByRole } from "@/lib/repositories/evaluation";
 import { findAllRoles } from "@/lib/repositories/role";
 
@@ -25,10 +26,11 @@ function summarize(rawJd: string): string {
 }
 
 export default async function RolesPage() {
-  const orgId = await getCurrentOrgId();
+  const viewer = await requirePermission(Permission.RoleRead);
+  const canCreate = viewer.can(Permission.RoleCreate);
   const [roles, counts] = await Promise.all([
-    findAllRoles(orgId, { limit: 100 }),
-    countEvaluationsByRole(orgId),
+    findAllRoles(viewer.orgId, { limit: 100 }),
+    countEvaluationsByRole(viewer.orgId),
   ]);
 
   const items: RoleListItem[] = roles.map((role) => {
@@ -57,19 +59,26 @@ export default async function RolesPage() {
             intelligence profile.
           </p>
         </div>
-        <Link className="btn btn--primary" href="/roles/new">
-          + Create Role
-        </Link>
+        {canCreate ? (
+          <Link className="btn btn--primary" href="/roles/new">
+            + Create Role
+          </Link>
+        ) : null}
       </div>
 
       {items.length > 0 ? (
         <RolesList roles={items} />
-      ) : (
+      ) : canCreate ? (
         <EmptyState
           title="No roles yet"
           body="Create your first role — paste a job description and we'll evaluate candidates into a ranked shortlist."
           actionHref="/roles/new"
           actionLabel="+ Create Role"
+        />
+      ) : (
+        <EmptyState
+          title="No roles yet"
+          body="HeadHunt hasn't created a role for your team yet. Check back soon."
         />
       )}
     </>

@@ -1,4 +1,5 @@
-import { getCurrentOrgId } from "@/lib/auth/session";
+import { Permission } from "@/lib/auth/permissions";
+import { authorize } from "@/lib/auth/viewer";
 import { findCandidateRowById, updateCandidate } from "@/lib/repositories/candidate";
 import { getPhoto, photoKey, putPhoto } from "@/lib/storage/s3";
 import { MAX_PHOTO_BYTES, PHOTO_MIME_TYPES } from "@/lib/validation/forms";
@@ -32,7 +33,9 @@ export async function GET(
   ctx: { params: Promise<{ candidateId: string }> },
 ): Promise<Response> {
   const { candidateId } = await ctx.params;
-  const orgId = await getCurrentOrgId();
+  const auth = await authorize(Permission.CandidateRead);
+  if (!auth.ok) return new Response(auth.error, { status: 403 });
+  const orgId = auth.viewer.orgId;
 
   const candidate = await findCandidateRowById(orgId, candidateId);
   if (!candidate || candidate.photoUrl !== photoPath(candidateId)) {
@@ -63,7 +66,9 @@ export async function POST(
   ctx: { params: Promise<{ candidateId: string }> },
 ): Promise<Response> {
   const { candidateId } = await ctx.params;
-  const orgId = await getCurrentOrgId();
+  const auth = await authorize(Permission.CandidateUpdate);
+  if (!auth.ok) return json({ success: false, error: auth.error }, 403);
+  const orgId = auth.viewer.orgId;
 
   const candidate = await findCandidateRowById(orgId, candidateId);
   if (!candidate) return json({ success: false, error: "Candidate not found." }, 404);

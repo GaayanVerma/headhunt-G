@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CandidateJsonImportForm } from "@/components/candidates/CandidateJsonImportForm";
 import { CandidateUploadForm } from "@/components/candidates/CandidateUploadForm";
-import { getCurrentOrgId } from "@/lib/auth/session";
+import { Permission } from "@/lib/auth/permissions";
+import { requirePermission } from "@/lib/auth/viewer";
 import { findRoleById } from "@/lib/repositories/role";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +14,8 @@ export default async function AddCandidatePage({
   params: Promise<{ roleId: string }>;
 }) {
   const { roleId } = await params;
-  const orgId = await getCurrentOrgId();
-  const role = await findRoleById(orgId, roleId);
+  const viewer = await requirePermission(Permission.CandidateCreate);
+  const role = await findRoleById(viewer.orgId, roleId);
   if (!role) notFound();
 
   return (
