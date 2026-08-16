@@ -65,7 +65,7 @@ export function SkillsWork({
       {hasSkills && (
         <div
           className={cn(
-            "mb-6 mt-8 flex w-full py-2 px-3 items-center gap-6 rounded-[4px]",
+            "mb-6 mt-8 flex w-full py-2 px-3 items-center gap-6",
             "chip meta"
           )}
         >
