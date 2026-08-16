@@ -127,6 +127,7 @@ zero queries.
 
 ```
 /dev-admin
+  ┌ Mimicking · Acme Inc ─────────── [ Return to HeadHunt ] ┐   ← where you are now
   [search orgs by name or slug]
        │  select
        ▼
@@ -152,6 +153,22 @@ refresh starts over. The one exception is **Mimic**, which really does navigate.
 `revalidatePath("/", "layout")` before redirecting — the org name lives in the *layout*, so a
 page-level revalidate would leave a stale header.
 
+**Getting back out.** Mimicry is one-way at the session level, so the console's top bar is the
+way home. Because a POC's session can point at *any* org, "am I mimicking?" is answered by
+**membership**, never by the session: `findUserOrganizations(userId)` lists the orgs the viewer
+actually belongs to, and an active org missing from that list is one they stepped into. From
+there:
+
+- has a membership → **Return to `<their org>`**, which is just `switchOrgAction` pointed home;
+- has none → **Leave this organization** → `exitOrgAction` nulls `active_organization_id`. Note
+  this does *not* go home — there is no home — it goes nowhere, which is exactly the state
+  `getCurrentOrgId()` redirects a POC to `/dev-admin` from, so they land back in the console.
+
+That second branch is close to unreachable: the console can only grant `poc` to someone already
+returned by `searchOrgMembers` (a `member INNER JOIN user`), so every POC promoted through the UI
+has a membership. Only the bootstrap `UPDATE` can produce one without, and only for a user who
+never finished onboarding. It stays because without it that user has no way out of a mimicked org.
+
 Three rules the actions in `app/actions/admin/pocActions.ts` follow:
 
 1. **Reads are server actions too, and every one re-gates.** An action is a callable endpoint
@@ -176,7 +193,8 @@ promote one back, so it would strip that tenant of invites, rename and role mana
 | `components/auth/AccessGuard.tsx` | Component-level gate. |
 | `app/actions/admin/pocActions.ts` | Console reads + role writes. |
 | `components/admin/DevAdminConsole.tsx` | The console's client state machine. |
-| `lib/repositories/organization.ts` | Org search, org detail, org-scoped member search, role write. |
+| `lib/repositories/organization.ts` | Org search, org detail, org-scoped member search, the viewer's own memberships, role write. |
+| `app/actions/switchOrg.ts` | `switchOrgAction` (mimic / return home) and `exitOrgAction` (step out entirely). |
 
 ## 9. Sharp edges
 
