@@ -8,6 +8,13 @@ import {
   setCandidateCollections,
   updateCandidate,
 } from "@/lib/repositories/candidate";
+import {
+  findEvaluationById,
+  findEvaluationsByCandidateId,
+  findReadinessByEvaluationId,
+  setEvaluationReadiness,
+  upsertEvaluation,
+} from "@/lib/repositories/evaluation";
 import { createRole, findRoleById, updateRole } from "@/lib/repositories/role";
 
 // Hits the live dev DB only when configured; skips cleanly without it.
@@ -104,5 +111,56 @@ describe.skipIf(skip)("admin edit paths (integration)", () => {
     // Another org cannot replace this candidate's collections.
     const cross = await setCandidateCollections(OTHER, candidate.id, emptyCollections);
     expect(cross).toBe(false);
+  }, 30_000);
+
+  it("setEvaluationReadiness replaces dimensions, re-derives overall, org-scoped", async () => {
+    const role = await createRole(ORG, { rawJd: "jd", requirements: emptyRequirements });
+    const { candidate } = await createCandidate(ORG, { rawText: "x", profile: emptyProfile });
+    const created = await upsertEvaluation(ORG, {
+      roleId: role.id,
+      candidateId: candidate.id,
+      model: "test",
+      result: {
+        overallScore: 50,
+        recommendation: "weak_match",
+        readiness: [
+          { dimension: "ownership", score: 50, summary: "Original", evidence: ["old"] },
+          { dimension: "ambition", score: 50, summary: "Original", evidence: [] },
+        ],
+      },
+    });
+
+    const saved = await setEvaluationReadiness(ORG, created.id, {
+      recommendation: "strong_match",
+      dimensions: [
+        { dimension: "ownership", score: 90, summary: "Edited", evidence: ["Led the cutover"] },
+        { dimension: "execution", score: 80, summary: "Ships fast", evidence: [] },
+      ],
+    });
+
+    expect(saved?.overallScore).toBe(85); // mean of 90 and 80
+    expect(saved?.recommendation).toBe("strong_match");
+    expect(saved?.decision).toBe(created.decision); // founder's call untouched
+
+    const rows = await findReadinessByEvaluationId(ORG, created.id);
+    expect(rows).toHaveLength(2);
+    const ownership = rows.find((r) => r.dimension === "ownership");
+    expect(ownership?.score).toBe(90);
+    expect(ownership?.evidence).toEqual(["Led the cutover"]);
+    // The dimension left out of the save is gone; the new one is present.
+    expect(rows.map((r) => r.dimension).sort()).toEqual(["execution", "ownership"]);
+
+    const summaries = await findEvaluationsByCandidateId(ORG, candidate.id);
+    expect(summaries).toHaveLength(1);
+    expect(summaries[0]?.roleTitle).toBe(role.title);
+
+    // Another org can neither write nor list this evaluation.
+    const crossWrite = await setEvaluationReadiness(OTHER, created.id, {
+      recommendation: "not_a_match",
+      dimensions: [{ dimension: "ownership", score: 1, summary: "Hijack", evidence: [] }],
+    });
+    expect(crossWrite).toBeNull();
+    expect((await findEvaluationById(ORG, created.id))?.overallScore).toBe(85);
+    expect(await findEvaluationsByCandidateId(OTHER, candidate.id)).toEqual([]);
   }, 30_000);
 });

@@ -4,11 +4,13 @@ import {
   candidates,
   evaluationReadiness,
   evaluations,
+  roles,
   type EvaluationReadinessRow,
   type EvaluationRow,
 } from "@/lib/db/schema";
-import type { DecisionChoice } from "@/lib/domain/profile";
+import { type DecisionChoice, overallReadinessScore } from "@/lib/domain/profile";
 import type { EvaluationResult, Recommendation } from "@/lib/domain/evaluation";
+import type { EvaluationReadinessDto } from "@/lib/validation/forms";
 import { withRetry } from "./utils";
 
 const DEFAULT_LIMIT = 50;
@@ -35,6 +37,14 @@ export interface CreateEvaluationInput {
 export interface ListOptions {
   limit?: number;
   offset?: number;
+}
+
+export interface CandidateEvaluationSummary {
+  id: string;
+  roleId: string;
+  roleTitle: string;
+  overallScore: number;
+  recommendation: Recommendation;
 }
 
 // Every function is scoped to `orgId`.
@@ -100,6 +110,26 @@ export async function findReadinessByEvaluationId(
       .from(evaluationReadiness)
       .innerJoin(evaluations, eq(evaluationReadiness.evaluationId, evaluations.id))
       .where(and(eq(evaluations.orgId, orgId), eq(evaluationReadiness.evaluationId, evaluationId))),
+  );
+}
+
+export async function findEvaluationsByCandidateId(
+  orgId: string,
+  candidateId: string,
+): Promise<CandidateEvaluationSummary[]> {
+  return withRetry(() =>
+    db
+      .select({
+        id: evaluations.id,
+        roleId: evaluations.roleId,
+        roleTitle: roles.title,
+        overallScore: evaluations.overallScore,
+        recommendation: evaluations.recommendation,
+      })
+      .from(evaluations)
+      .innerJoin(roles, eq(evaluations.roleId, roles.id))
+      .where(and(eq(evaluations.orgId, orgId), eq(evaluations.candidateId, candidateId)))
+      .orderBy(desc(evaluations.overallScore)),
   );
 }
 
@@ -172,6 +202,42 @@ export async function upsertEvaluation(
         );
       }
       return row;
+    }),
+  );
+}
+
+export async function setEvaluationReadiness(
+  orgId: string,
+  evaluationId: string,
+  input: EvaluationReadinessDto,
+): Promise<EvaluationRow | null> {
+  const owner = await findEvaluationById(orgId, evaluationId);
+  if (!owner) return null;
+
+  return withRetry(() =>
+    db.transaction(async (tx) => {
+      await tx.delete(evaluationReadiness).where(eq(evaluationReadiness.evaluationId, evaluationId));
+      
+      await tx.insert(evaluationReadiness).values(
+        input.dimensions.map((d) => ({
+          evaluationId,
+          dimension: d.dimension,
+          score: d.score,
+          summary: d.summary,
+          evidence: d.evidence,
+        })),
+      );
+
+      const [row] = await tx
+        .update(evaluations)
+        .set({
+          overallScore: overallReadinessScore(input.dimensions.map((d) => d.score)),
+          recommendation: input.recommendation,
+          updatedAt: sql`now()`,
+        })
+        .where(eq(evaluations.id, evaluationId))
+        .returning();
+      return row ?? null;
     }),
   );
 }
