@@ -9,14 +9,28 @@ import {
   searchOrganizationsAction,
   searchOrgMembersAction,
 } from "@/app/actions/admin/pocActions";
-import { switchOrgAction } from "@/app/actions/switchOrg";
+import { exitOrgAction, switchOrgAction } from "@/app/actions/switchOrg";
 import { MemberDetailPanel } from "@/components/admin/MemberDetailPanel";
 
 /** Shown when an action throws rather than returning — in practice, the caller
  *  is no longer a platform admin (or the session ended). */
 const GATE_LOST = "That didn't go through. Reload the page and try again.";
 
-export function DevAdminConsole({ viewerId }: { viewerId: string }) {
+export interface HomeOrg {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export function DevAdminConsole({
+  viewerId,
+  activeOrg,
+  homeOrgs,
+}: {
+  viewerId: string;
+  activeOrg: { id: string; name: string } | null;
+  homeOrgs: HomeOrg[];
+}) {
   const [orgQuery, setOrgQuery] = useState("");
   const [orgs, setOrgs] = useState<OrgSummary[] | null>(null);
   const [orgsBusy, setOrgsBusy] = useState(false);
@@ -31,6 +45,11 @@ export function DevAdminConsole({ viewerId }: { viewerId: string }) {
 
   const [error, setError] = useState<string | null>(null);
   const [mimicking, startMimic] = useTransition();
+  const [leaving, startLeave] = useTransition();
+  const switching = mimicking || leaving;
+
+  const isMimicking = activeOrg !== null && !homeOrgs.some((o) => o.id === activeOrg.id);
+  const returnTargets = homeOrgs.filter((o) => o.id !== activeOrg?.id);
 
   // Searches are fired from keystroke-paced submits; only the newest result may
   // win, or a slow earlier query can overwrite a fast later one.
@@ -132,6 +151,41 @@ export function DevAdminConsole({ viewerId }: { viewerId: string }) {
         </div>
       </div>
 
+      <section className="mt-(--space-6) flex flex-wrap items-center justify-between gap-(--space-6) border border-(--color-border) bg-(--color-surface-2) px-(--space-6) py-(--space-5)">
+        <div className="min-w-0">
+          <span className="kicker">{isMimicking ? "Mimicking" : "Currently in"}</span>
+          <p className="mt-(--space-1) font-(family-name:--font-display) text-(length:--text-md) font-bold text-(--color-text-primary)">
+            {activeOrg?.name ?? "No organization"}
+          </p>
+          <p className="muted mt-(--space-2) max-w-[56ch]">
+            {sessionHint(isMimicking, activeOrg, returnTargets.length)}
+          </p>
+        </div>
+        <div className="flex flex-none flex-wrap gap-(--space-3)">
+          {returnTargets.map((home) => (
+            <button
+              key={home.id}
+              type="button"
+              className="btn btn--outline"
+              disabled={switching}
+              onClick={() => startLeave(async () => { await switchOrgAction(home.id); })}
+            >
+              {leaving ? "Switching…" : `${isMimicking ? "Return to" : "Switch to"} ${home.name}`}
+            </button>
+          ))}
+          {isMimicking && returnTargets.length === 0 ? (
+            <button
+              type="button"
+              className="btn btn--outline"
+              disabled={switching}
+              onClick={() => startLeave(async () => { await exitOrgAction(); })}
+            >
+              {leaving ? "Leaving…" : "Leave this organization"}
+            </button>
+          ) : null}
+        </div>
+      </section>
+
       {error ? (
         <p className="field-error" role="alert">
           {error}
@@ -199,7 +253,7 @@ export function DevAdminConsole({ viewerId }: { viewerId: string }) {
             <button
               type="button"
               className="btn btn--primary"
-              disabled={mimicking}
+              disabled={switching}
               // Async callback, so the transition actually tracks the call and
               // stays pending until it resolves. Deliberately not wrapped in
               // try/catch: switchOrgAction ends in redirect(), which rejects the
@@ -273,4 +327,18 @@ export function DevAdminConsole({ viewerId }: { viewerId: string }) {
       )}
     </div>
   );
+}
+
+function sessionHint(
+  isMimicking: boolean,
+  activeOrg: { name: string } | null,
+  returnCount: number,
+): string {
+  if (isMimicking) {
+    return returnCount > 0
+      ? "You're seeing this organization's data as one of its members would. Head back to your own when you're done."
+      : "You're seeing this organization's data as one of its members would. You don't belong to any organization, so leaving drops you back here with no active org.";
+  }
+  if (activeOrg) return "This is your own organization — nothing is being mimicked.";
+  return "You have no active organization. Mimic one below to browse its data.";
 }

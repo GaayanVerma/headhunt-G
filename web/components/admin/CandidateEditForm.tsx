@@ -3,10 +3,18 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { updateCandidateAction } from "@/app/actions/admin/updateCandidate";
+import { updateEvaluationReadinessAction } from "@/app/actions/admin/updateEvaluationReadiness";
+import type { EvaluationReadinessRow } from "@/lib/db/schema";
 import { JOURNEY_TAGS } from "@/lib/domain/profile";
 import type { CandidateWithDetail } from "@/lib/repositories/candidate";
+import type { CandidateEvaluationSummary } from "@/lib/repositories/evaluation";
 import { CandidatePhotoUpload } from "./CandidatePhotoUpload";
 import { CollectionEditor, type FieldDef, type Row } from "./CollectionEditor";
+import {
+  ReadinessFields,
+  readinessStateFrom,
+  toReadinessInput,
+} from "./ReadinessFields";
 
 const EXP_FIELDS: FieldDef[] = [
   { key: "title", label: "Title" },
@@ -48,7 +56,24 @@ const nz = (v: string | string[] | undefined): string | null =>
   typeof v === "string" && v.trim() ? v.trim() : null;
 const req = (v: string | string[] | undefined): string => (typeof v === "string" ? v.trim() : "");
 
-export function CandidateEditForm({ detail }: { detail: CandidateWithDetail }) {
+/**
+ * Admin edit of a candidate. One save writes two aggregates: the candidate
+ * (scalars + child collections) and, when the candidate has been evaluated, the
+ * readiness of the evaluation selected in §05. They are separate actions
+ * because they are separate rows with separate permissions to grow into; the
+ * form just runs both and reports a combined status.
+ */
+export function CandidateEditForm({
+  detail,
+  evaluations,
+  evaluation,
+  readiness,
+}: {
+  detail: CandidateWithDetail;
+  evaluations: CandidateEvaluationSummary[];
+  evaluation: CandidateEvaluationSummary | null;
+  readiness: EvaluationReadinessRow[];
+}) {
   const router = useRouter();
   const candidateId = detail.candidate.id;
   const [pending, startTransition] = useTransition();
@@ -88,6 +113,22 @@ export function CandidateEditForm({ detail }: { detail: CandidateWithDetail }) {
   const [externalSources, setExternalSources] = useState<Row[]>(
     detail.externalSources.map((x) => ({ category: x.category, label: x.label, href: x.href, subtitle: s(x.subtitle) })),
   );
+  const savedReadiness = readinessStateFrom(readiness, evaluation);
+  const [readinessState, setReadinessState] = useState(savedReadiness);
+
+  // Picking another evaluation re-renders the page with its rows; reset only
+  // the §05 slice so edits to the candidate itself survive the switch.
+  const [loadedEvaluationId, setLoadedEvaluationId] = useState(evaluation?.id ?? null);
+  if (loadedEvaluationId !== (evaluation?.id ?? null)) {
+    setLoadedEvaluationId(evaluation?.id ?? null);
+    setReadinessState(savedReadiness);
+  }
+
+  function switchEvaluation(nextId: string) {
+    const dirty = JSON.stringify(readinessState) !== JSON.stringify(savedReadiness);
+    if (dirty && !window.confirm("Discard unsaved readiness edits?")) return;
+    router.push(`?evaluationId=${nextId}`);
+  }
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -123,12 +164,23 @@ export function CandidateEditForm({ detail }: { detail: CandidateWithDetail }) {
     };
     startTransition(async () => {
       const res = await updateCandidateAction(candidateId, input);
-      if (res.success) {
-        setStatus({ ok: true, text: "Saved." });
-        router.refresh();
-      } else {
+      if (!res.success) {
         setStatus({ ok: false, text: res.error });
+        return;
       }
+      if (evaluation) {
+        const readinessRes = await updateEvaluationReadinessAction(
+          evaluation.id,
+          toReadinessInput(readinessState),
+        );
+        if (!readinessRes.success) {
+          setStatus({ ok: false, text: `Candidate saved. Readiness: ${readinessRes.error}` });
+          router.refresh();
+          return;
+        }
+      }
+      setStatus({ ok: true, text: "Saved." });
+      router.refresh();
     });
   }
 
@@ -174,6 +226,15 @@ export function CandidateEditForm({ detail }: { detail: CandidateWithDetail }) {
       <CollectionEditor title="Skill groups (§03)" items={skillGroups} fields={SKILL_FIELDS} onChange={setSkillGroups} blank={() => ({ label: "", skills: [] })} />
       <CollectionEditor title="Projects (§03)" items={projects} fields={PROJECT_FIELDS} onChange={setProjects} blank={() => ({ name: "", kind: "", summary: "", tech: [], href: "" })} />
       <CollectionEditor title="External sources (§06)" items={externalSources} fields={SOURCE_FIELDS} onChange={setExternalSources} blank={() => ({ category: "", label: "", href: "", subtitle: "" })} />
+
+      <ReadinessFields
+        evaluations={evaluations}
+        evaluation={evaluation}
+        state={readinessState}
+        onChange={setReadinessState}
+        onSwitchEvaluation={switchEvaluation}
+        disabled={pending}
+      />
 
       <div className="admin-actions">
         <button type="submit" className="btn btn--primary" disabled={pending}>

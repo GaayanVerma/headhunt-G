@@ -36,7 +36,7 @@ export default async function EvaluationDetailPage({
       backHref={`/roles/${roleId}`}
       editHref={
         viewer.can(Permission.CandidateUpdate)
-          ? `/admin/candidates/${evaluation.candidateId}`
+          ? `/admin/candidates/${evaluation.candidateId}?evaluationId=${evaluationId}`
           : undefined
       }
       evaluationId={evaluationId}

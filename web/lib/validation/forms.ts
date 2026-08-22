@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { OrgRole } from "@/lib/auth/permissions";
-import { JOURNEY_TAGS } from "@/lib/domain/profile";
+import { RECOMMENDATIONS } from "@/lib/domain/evaluation";
+import { JOURNEY_TAGS, READINESS_DIMENSIONS } from "@/lib/domain/profile";
 
 /** Optional trimmed string: a non-empty value, or null to clear (forms send null for blanks). */
 const nstr = (max = 2000) => z.string().trim().min(1).max(max).nullish();
@@ -134,6 +135,31 @@ export const candidateCollectionsSchema = z.object({
 });
 
 export type CandidateCollectionsDto = z.infer<typeof candidateCollectionsSchema>;
+
+export const evaluationReadinessSchema = z.object({
+  recommendation: z.enum(RECOMMENDATIONS),
+  dimensions: z
+    .array(
+      z.object({
+        dimension: z.enum(READINESS_DIMENSIONS, "Pick a dimension for every row"),
+        score: z
+          .number("Every dimension needs a score")
+          .int("Score must be a whole number")
+          .min(0, "Score must be between 0 and 100")
+          .max(100, "Score must be between 0 and 100"),
+        summary: z.string().trim().min(1, "Each dimension needs a summary").max(4000),
+        evidence: z.array(z.string().trim().min(1)).max(12),
+      }),
+    )
+    .min(1, "Add at least one readiness dimension")
+    .max(READINESS_DIMENSIONS.length)
+    .refine(
+      (dims) => new Set(dims.map((d) => d.dimension)).size === dims.length,
+      "Each dimension can only appear once",
+    ),
+});
+
+export type EvaluationReadinessDto = z.infer<typeof evaluationReadinessSchema>;
 
 export const setMemberRoleSchema = z.object({
   role: z.enum(OrgRole),

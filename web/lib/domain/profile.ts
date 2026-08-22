@@ -115,6 +115,11 @@ export interface CandidateProfileView {
   decision?: DecisionChoice | null;
 }
 
+export function overallReadinessScore(scores: readonly number[]): number {
+  if (scores.length === 0) return 0;
+  return Math.round(scores.reduce((sum, s) => sum + s, 0) / scores.length);
+}
+
 /** Readiness band thresholds (Low · Med · High · Exceptional) from a 0–100 score. */
 export function readinessBand(score: number): string {
   if (score < 40) return "Low";

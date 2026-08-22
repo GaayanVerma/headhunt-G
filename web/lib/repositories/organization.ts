@@ -72,6 +72,42 @@ export async function findOrganizationById(
   return rows[0];
 }
 
+export async function organizationExists(orgId: string): Promise<boolean> {
+  const rows = await withRetry(() =>
+    db
+      .select({ id: organization.id })
+      .from(organization)
+      .where(eq(organization.id, orgId))
+      .limit(1)
+  );
+  return rows.length > 0;
+}
+
+export interface UserOrganization {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export async function findUserOrganizations(
+  userId: string,
+  limit = DEFAULT_LIMIT
+): Promise<UserOrganization[]> {
+  return withRetry(() =>
+    db
+      .select({
+        id: organization.id,
+        name: organization.name,
+        slug: organization.slug
+      })
+      .from(member)
+      .innerJoin(organization, eq(organization.id, member.organizationId))
+      .where(eq(member.userId, userId))
+      .orderBy(asc(organization.name))
+      .limit(limit)
+  );
+}
+
 export interface OrgMember {
   id: string;
   name: string;
