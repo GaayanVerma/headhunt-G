@@ -15,3 +15,17 @@ export async function setPlatformRole(userId: string, role: PlatformRole | null)
     : sql`NULL`;
   await withRetry(() => db.update(user).set({ platformRole: value }).where(eq(user.id, userId)));
 }
+
+/** Picks the accept-invitation branch: register vs sign in. Better Auth stores emails lowercase. */
+export async function findUserByEmail(
+  email: string,
+): Promise<{ id: string; name: string; email: string } | undefined> {
+  const rows = await withRetry(() =>
+    db
+      .select({ id: user.id, name: user.name, email: user.email })
+      .from(user)
+      .where(eq(user.email, email.toLowerCase()))
+      .limit(1),
+  );
+  return rows[0];
+}

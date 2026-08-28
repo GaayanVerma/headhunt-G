@@ -151,6 +151,33 @@ export const invitation = pgTable(
   ],
 );
 
+/** POC-issued invite to create a NEW org; `id` is the register token and `accepted` + null `organization_id` is the org-creation grant. */
+export const founderInvitation = pgTable(
+  "founder_invitation",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    email: text("email").notNull(),
+    name: text("name"),
+    suggestedOrgName: text("suggested_org_name"),
+    status: text("status").notNull().default("pending"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    invitedByUserId: text("invited_by_user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    acceptedUserId: text("accepted_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    organizationId: text("organization_id").references(() => organization.id, {
+      onDelete: "set null",
+    }),
+  },
+  (t) => [
+    index("founder_invitation_email_idx").on(t.email),
+    index("founder_invitation_accepted_user_id_idx").on(t.acceptedUserId),
+  ],
+);
+
 /* ------------------------------------------------------------------ *
  * Domain tables — fully relational (no JSONB). `org_id` is the Better
  * Auth organization id (text), scoping every top-level row to a tenant;
@@ -359,6 +386,7 @@ export const evaluationReadiness = pgTable(
 export type UserRow = typeof user.$inferSelect;
 export type OrganizationRow = typeof organization.$inferSelect;
 export type MemberRow = typeof member.$inferSelect;
+export type FounderInvitationRow = typeof founderInvitation.$inferSelect;
 export type RoleRow = typeof roles.$inferSelect;
 export type CandidateRow = typeof candidates.$inferSelect;
 export type CandidateExperienceRow = typeof candidateExperiences.$inferSelect;
