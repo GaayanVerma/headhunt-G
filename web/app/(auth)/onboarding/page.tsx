@@ -1,62 +1,46 @@
-"use client";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { platformRoleFromUser } from "@/lib/auth/role-resolution";
+import { getSession } from "@/lib/auth/session";
+import { findUnspentOrgGrant } from "@/lib/repositories/founderInvitation";
+import { OnboardingForm } from "./OnboardingForm";
 
-import type { CSSProperties } from "react";
-import { useState } from "react";
-import { authClient } from "@/lib/auth-client";
+export const dynamic = "force-dynamic";
 
-const card: CSSProperties = { maxWidth: "28rem", margin: "var(--space-8) auto" };
+/** Mirrors `allowUserToCreateOrganization`; the endpoint is the real control, this just hides a form that would 403. */
+export default async function OnboardingPage() {
+  const session = await getSession();
+  if (!session?.session) redirect("/login");
 
-function slugify(value: string): string {
-  return (
-    value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 40) ||
-    "org"
-  );
-}
+  const isPlatformAdmin = Boolean(platformRoleFromUser(session.user));
+  const grant = isPlatformAdmin ? null : await findUnspentOrgGrant(session.user.id);
 
-export default function OnboardingPage() {
-  const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    setBusy(true);
-    const slug = `${slugify(name)}-${Math.random().toString(36).slice(2, 7)}`;
-    const res = await authClient.organization.create({
-      name: name.trim() || "My organization",
-      slug,
-    });
-    if (res.error || !res.data) {
-      setError(res.error?.message ?? "Could not create the organization.");
-      setBusy(false);
-      return;
-    }
-    await authClient.organization.setActive({ organizationId: res.data.id });
-    // Hard navigation so the server sees the new active-org session immediately.
-    window.location.href = "/roles";
+  if (!isPlatformAdmin && !grant) {
+    return (
+      <div className="auth-invite">
+        <span className="page-eyebrow">Welcome</span>
+        <h1 className="page-title">No organization yet</h1>
+        <p className="page-lede">
+          Your account isn&apos;t set up to create an organization. If you were
+          invited to join an existing team, open the invitation link from your
+          email. Otherwise, ask your administrator to set one up for you.
+        </p>
+        <p className="auth-invite-foot">
+          <Link href="/login">Back to sign in</Link>
+        </p>
+      </div>
+    );
   }
 
   return (
-    <div className="panel" style={card}>
+    <div className="auth-invite">
       <span className="page-eyebrow">Welcome</span>
       <h1 className="page-title">Name your organization</h1>
       <p className="page-lede">
         Everything you screen — roles, candidates, evaluations — lives under this
-        organization. You can invite teammates later.
+        organization. You can invite teammates once it exists.
       </p>
-      <form className="form" onSubmit={onSubmit} style={{ marginTop: "var(--space-6)" }}>
-        <div className="field">
-          <label htmlFor="orgName">Organization name</label>
-          <input id="orgName" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Acme Talent" required />
-        </div>
-        {error && <p className="field-error" role="alert">{error}</p>}
-        <div className="form-actions">
-          <button type="submit" className="btn btn--primary" disabled={busy}>
-            {busy ? "Creating…" : "Create organization"}
-          </button>
-        </div>
-      </form>
+      <OnboardingForm suggestedName={grant?.suggestedOrgName ?? ""} />
     </div>
   );
 }

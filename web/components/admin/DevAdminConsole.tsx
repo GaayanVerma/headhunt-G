@@ -10,6 +10,8 @@ import {
   searchOrgMembersAction,
 } from "@/app/actions/admin/pocActions";
 import { exitOrgAction, switchOrgAction } from "@/app/actions/switchOrg";
+import { type FounderInviteSummary } from "@/app/actions/admin/founderInvites";
+import { FounderInvitePanel } from "@/components/admin/FounderInvitePanel";
 import { MemberDetailPanel } from "@/components/admin/MemberDetailPanel";
 
 /** Shown when an action throws rather than returning — in practice, the caller
@@ -26,10 +28,12 @@ export function DevAdminConsole({
   viewerId,
   activeOrg,
   homeOrgs,
+  founderInvites,
 }: {
   viewerId: string;
   activeOrg: { id: string; name: string } | null;
   homeOrgs: HomeOrg[];
+  founderInvites: FounderInviteSummary[];
 }) {
   const [orgQuery, setOrgQuery] = useState("");
   const [orgs, setOrgs] = useState<OrgSummary[] | null>(null);
@@ -42,6 +46,8 @@ export function DevAdminConsole({
   const [members, setMembers] = useState<MemberSummary[] | null>(null);
   const [membersBusy, setMembersBusy] = useState(false);
   const [selected, setSelected] = useState<MemberSummary | null>(null);
+
+  const [tab, setTab] = useState<"orgs" | "register">("orgs");
 
   const [error, setError] = useState<string | null>(null);
   const [mimicking, startMimic] = useTransition();
@@ -151,6 +157,29 @@ export function DevAdminConsole({
         </div>
       </div>
 
+      <nav className="admin-tabs" aria-label="Admin sections">
+        <button
+          type="button"
+          className={`admin-tab ${tab === "orgs" ? "is-active" : ""}`}
+          aria-pressed={tab === "orgs"}
+          onClick={() => setTab("orgs")}
+        >
+          Organizations
+        </button>
+        <button
+          type="button"
+          className={`admin-tab ${tab === "register" ? "is-active" : ""}`}
+          aria-pressed={tab === "register"}
+          onClick={() => setTab("register")}
+        >
+          Register an organization
+        </button>
+      </nav>
+
+      {tab === "register" ? <FounderInvitePanel invites={founderInvites} /> : null}
+
+      {tab === "orgs" ? (
+      <>
       <section className="mt-(--space-6) flex flex-wrap items-center justify-between gap-(--space-6) border border-(--color-border) bg-(--color-surface-2) px-(--space-6) py-(--space-5)">
         <div className="min-w-0">
           <span className="kicker">{isMimicking ? "Mimicking" : "Currently in"}</span>
@@ -325,6 +354,8 @@ export function DevAdminConsole({
           </section>
         </>
       )}
+      </>
+      ) : null}
     </div>
   );
 }
