@@ -115,7 +115,7 @@ where a POC without an active org lands, so calling something that redirects *to
   `admin/updateCandidate`
 - **Route handlers** — `/api/roles`, `/api/roles/[roleId]/candidates(/ingest)`, `/api/evaluate`,
   `/api/candidates/[candidateId]/photo|resume`
-- **Pages** — everything under `/roles`, `/admin/roles`, `/admin/candidates`, `/settings/members`
+- **Pages** — everything under `/roles`, `/admin/roles`, `/admin/candidates`, `/settings/organization`
 
 The check goes **before** input validation and any DB call, so a denied caller can't tell a
 validation error from a permission error and never touches the database.

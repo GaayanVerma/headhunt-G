@@ -24,7 +24,7 @@ isolated from every other org.
 - **`(auth)/`** — centered logged-out shell for `/login`, `/onboarding`,
   `/accept-invitation/[id]`.
 - **`(app)/`** — authenticated dashboard (sticky header + recruiter nav, gated on
-  the session) for `/roles`, `/roles/[roleId]`, `/settings/members`, etc.
+  the session) for `/roles`, `/roles/[roleId]`, `/settings/organization/members`, etc.
 
 The root `layout.tsx` only sets `<html>`, fonts, and the skip-link;
 `export const dynamic = "force-dynamic"` cascades to every route so the
@@ -98,5 +98,5 @@ Hand-written migrations need a matching entry in `lib/db/migrations/meta/_journa
 5. `proxy.ts` is the edge gate: public paths (`/`, `/login`, `/accept-invitation`,
    `/api/auth`), cookie-presence login gate, nonce CSP (+ `unsafe-eval` in dev
    only), and a rate limit on `/api/evaluate`.
-6. Invite teammates at `/settings/members` → share the generated
-   `/accept-invitation/[id]` link.
+6. Invite teammates at `/settings/organization/members` → they get an emailed
+   `/accept-invitation/[id]` link (printed to stdout when `EMAIL_TRANSPORT=console`).
