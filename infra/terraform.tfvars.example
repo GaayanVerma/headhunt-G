@@ -18,3 +18,8 @@
 # policy will trust the wrong Vercel team.
 vercel_team_slug    = "your-vercel-team-slug"
 # vercel_project_name = "headhunt"  # must already exist as a Vercel project
+
+# --- Transactional email (SES) ------------------------------------------
+# Leave empty for no SES resources (app falls back to EMAIL_TRANSPORT=console).
+# Identity is created in `region` above, so the app's SES_REGION must match it.
+# email_domain = "headhuntdev.com"

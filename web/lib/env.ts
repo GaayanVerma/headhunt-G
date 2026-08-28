@@ -24,8 +24,28 @@ const envSchema = z.object({
   // Better Auth — AUTH_SECRET signs sessions; AUTH_URL is the base URL.
   AUTH_SECRET: z.string().min(1, "AUTH_SECRET is required"),
   AUTH_URL: z.string().url().optional(),
+
+  // Dev escape hatch from invite-only signup. Never enabled in production.
+  // Empty string (an unset var in a hosting UI) must fall back to false, not throw.
+  PUBLIC_SIGNUP_ENABLED: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.stringbool().default(false),
+  ),
+
+  // Transactional email. `console` prints to stdout, so local dev needs no SES identity.
+  EMAIL_TRANSPORT: z.enum(["ses", "console"]).default("console"),
+  // Required when EMAIL_TRANSPORT=ses — see the refinement below.
+  EMAIL_FROM: z.string().min(1).optional(),
+  EMAIL_REPLY_TO: z.string().min(1).optional(),
+  // SES need not live in the same region as Aurora; defaults to AWS_REGION.
+  SES_REGION: z.string().min(1).optional(),
 });
 
-export const env = envSchema.parse(process.env);
+export const env = envSchema
+  .refine((value) => value.EMAIL_TRANSPORT !== "ses" || Boolean(value.EMAIL_FROM), {
+    error: "EMAIL_FROM is required when EMAIL_TRANSPORT=ses",
+    path: ["EMAIL_FROM"],
+  })
+  .parse(process.env);
 
 export type Env = z.infer<typeof envSchema>;

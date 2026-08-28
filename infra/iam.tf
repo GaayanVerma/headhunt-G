@@ -81,6 +81,17 @@ data "aws_iam_policy_document" "app" {
     actions   = ["s3:PutObject", "s3:GetObject"]
     resources = ["${aws_s3_bucket.resumes.arn}/*"]
   }
+  # Scoped to our identity, so the role cannot send as any other domain in the account.
+  dynamic "statement" {
+    for_each = local.ses_enabled ? [1] : []
+    content {
+      sid       = "SendTransactionalEmail"
+      effect    = "Allow"
+      actions   = ["ses:SendEmail", "ses:SendRawEmail"]
+      resources = [aws_sesv2_email_identity.sending_domain[0].arn]
+    }
+  }
+
   # Bedrock removed: the AI layer now calls the Anthropic API via the Vercel AI
   # SDK (ANTHROPIC_API_KEY), so the app role no longer needs bedrock:InvokeModel.
 }

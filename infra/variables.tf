@@ -58,3 +58,11 @@ variable "vercel_project_name" {
   type        = string
   default     = "headhunt"
 }
+
+# --- Transactional email (SES) ------------------------------------------
+
+variable "email_domain" {
+  description = "Domain to send invitation email from, e.g. headhuntdev.com. Leave empty to skip SES provisioning entirely (the app then runs with EMAIL_TRANSPORT=console). You must publish the DKIM/SPF/DMARC records from the outputs before mail authenticates."
+  type        = string
+  default     = ""
+}
