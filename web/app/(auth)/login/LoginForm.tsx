@@ -4,14 +4,21 @@ import { useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 
-export function LoginForm() {
+export function LoginForm({
+  next = "/roles",
+  publicSignupEnabled = false,
+}: {
+  next?: string;
+  /** Only true via the dev escape hatch; the endpoint is gated regardless. */
+  publicSignupEnabled?: boolean;
+}) {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const isSignup = mode === "signup";
+  const isSignup = publicSignupEnabled && mode === "signup";
   
   const canSubmit = email.trim() !== "" && password !== "" && (!isSignup || name.trim() !== "");
 
@@ -28,7 +35,7 @@ export function LoginForm() {
       return;
     }
     // Hard navigation so the server re-renders with the new session cookie.
-    window.location.href = "/roles";
+    window.location.href = next;
   }
 
   return (
@@ -108,19 +115,21 @@ export function LoginForm() {
             </button>
           </form>
 
-          <p className="auth-alt">
-            {isSignup ? "Have an account? " : "New to HeadHunt? "}
-            <button
-              type="button"
-              className="auth-link"
-              onClick={() => {
-                setMode(isSignup ? "signin" : "signup");
-                setError(null);
-              }}
-            >
-              {isSignup ? "Sign in" : "Register"}
-            </button>
-          </p>
+          {publicSignupEnabled ? (
+            <p className="auth-alt">
+              {isSignup ? "Have an account? " : "New to HeadHunt? "}
+              <button
+                type="button"
+                className="auth-link"
+                onClick={() => {
+                  setMode(isSignup ? "signin" : "signup");
+                  setError(null);
+                }}
+              >
+                {isSignup ? "Sign in" : "Register"}
+              </button>
+            </p>
+          ) : null}
 
           <Link href="/" className="auth-back meta">
             ← Back to site

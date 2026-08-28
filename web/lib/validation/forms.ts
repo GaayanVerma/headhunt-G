@@ -164,3 +164,27 @@ export type EvaluationReadinessDto = z.infer<typeof evaluationReadinessSchema>;
 export const setMemberRoleSchema = z.object({
   role: z.enum(OrgRole),
 });
+
+export const inviteMemberSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email("Enter a valid email address").max(320)),
+});
+
+export const registerFromInvitationSchema = z.object({
+  name: z.string().trim().min(1, "Enter your name").max(120),
+  password: z.string().min(8, "Password must be at least 8 characters").max(200),
+});
+
+/** POC-issued invitation to register and stand up a brand-new organization. */
+export const founderInviteSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email("Enter a valid email address").max(320)),
+  name: z.string().trim().max(120).nullish(),
+  suggestedOrgName: z.string().trim().max(200).nullish(),
+});

@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { authClient } from "@/lib/auth-client";
+import { useRef, useState } from "react";
+import { inviteMemberAction, type InviteMemberSuccess } from "@/app/actions/org/members";
 
-export function InviteMemberForm() {
-  const [email, setEmail] = useState("");
-  const [link, setLink] = useState<string | null>(null);
+export function InviteMemberForm({ onInvited }: { onInvited?: () => void } = {}) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const [sent, setSent] = useState<InviteMemberSuccess | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -13,35 +13,65 @@ export function InviteMemberForm() {
     event.preventDefault();
     setBusy(true);
     setError(null);
-    setLink(null);
-    const res = await authClient.organization.inviteMember({ email, role: "member" });
-    if (res.error || !res.data) {
-      setError(res.error?.message ?? "Could not create the invitation.");
-      setBusy(false);
+    setSent(null);
+
+    const result = await inviteMemberAction(new FormData(event.currentTarget));
+    setBusy(false);
+    if (!result.success) {
+      setError(result.error);
       return;
     }
-    setLink(`${window.location.origin}/accept-invitation/${res.data.id}`);
-    setBusy(false);
+    setSent(result);
+    formRef.current?.reset();
+    onInvited?.();
   }
 
   return (
     <>
-      <form className="form" onSubmit={invite}>
+      <form className="form" ref={formRef} onSubmit={invite}>
         <div className="field">
-          <label htmlFor="email">Teammate email</label>
-          <input id="email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <label htmlFor="invite-member-email">Teammate email</label>
+          <input
+            id="invite-member-email"
+            name="email"
+            className="input"
+            type="email"
+            autoComplete="off"
+            required
+          />
+          <span className="field-foot">
+            <span>They&apos;ll join as a member and can view roles and candidates.</span>
+          </span>
         </div>
-        {error && <p className="field-error" role="alert">{error}</p>}
+        {error && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
         <div className="form-actions">
           <button type="submit" className="btn btn--primary" disabled={busy}>
-            {busy ? "Creating…" : "Create invite link"}
+            {busy ? "Sending…" : "Send invitation"}
           </button>
         </div>
       </form>
-      {link && (
-        <div className="panel" style={{ marginTop: "var(--space-6)" }}>
-          <p className="muted" style={{ marginBottom: "var(--space-2)" }}>Invite link</p>
-          <code className="num" style={{ wordBreak: "break-all" }}>{link}</code>
+
+      {sent && (
+        <div className="panel" style={{ marginTop: "var(--space-6)" }} role="status">
+          <p style={{ marginBottom: "var(--space-2)" }}>
+            {sent.delivered ? (
+              <>
+                Invitation sent to <strong>{sent.email}</strong>.
+              </>
+            ) : (
+              <>
+                Invitation created for <strong>{sent.email}</strong>, but the email
+                couldn&apos;t be sent. Share this link with them directly.
+              </>
+            )}
+          </p>
+          <code className="num" style={{ wordBreak: "break-all" }}>
+            {sent.acceptUrl}
+          </code>
         </div>
       )}
     </>
