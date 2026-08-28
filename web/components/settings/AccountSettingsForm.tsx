@@ -121,62 +121,17 @@ function PasswordSection() {
   );
 }
 
-function OrgSection({ org, onSaved }: {
-  org: { id: string; name: string; canEdit: boolean };
-  onSaved: () => void;
-}) {
-  const [name, setName] = useState(org.name);
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<Status>(null);
-
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    setStatus(null);
-    const trimmed = name.trim();
-    if (!trimmed) return setStatus({ ok: false, text: "Startup name can’t be empty." });
-    setBusy(true);
-    const res = await authClient.organization.update({
-      data: { name: trimmed },
-      organizationId: org.id,
-    });
-    setBusy(false);
-    if (res.error) return setStatus({ ok: false, text: res.error.message ?? "Couldn’t save." });
-    setStatus({ ok: true, text: "Saved." });
-    onSaved();
-  }
-
-  return (
-    <section className="panel settings-section">
-      <h2 className="settings-section-title">Startup</h2>
-      <form className="form" onSubmit={save}>
-        <div className="field">
-          <label htmlFor="org-name">Startup name</label>
-          <input id="org-name" className="input" value={name} onChange={(e) => setName(e.target.value)} disabled={!org.canEdit} />
-          {!org.canEdit ? (
-            <span className="field-foot">
-              <span>Only an owner or admin can rename the startup.</span>
-            </span>
-          ) : null}
-        </div>
-        {org.canEdit ? <SaveRow busy={busy} status={status} label="Save startup" /> : null}
-      </form>
-    </section>
-  );
-}
-
 interface AccountSettingsFormProps {
   user: { name: string; email: string; image: string | null };
-  org: { id: string; name: string; canEdit: boolean } | null;
 }
 
-export function AccountSettingsForm({ user, org }: AccountSettingsFormProps) {
+export function AccountSettingsForm({ user }: AccountSettingsFormProps) {
   const router = useRouter();
   const refresh = () => router.refresh();
   return (
     <div className="settings-stack">
       <NameSection initialName={user.name} email={user.email} image={user.image} onSaved={refresh} />
       <PasswordSection />
-      {org ? <OrgSection org={org} onSaved={refresh} /> : null}
     </div>
   );
 }
