@@ -19,20 +19,20 @@ export default async function AppLayout({
 
   return (
     <div className="shell">
+      {/* Brand, nav and identity are siblings rather than nested columns so the
+          nav can drop onto its own row on narrow screens (see .app-header in
+          fidelity.css) without dragging the identity block down with it. */}
       <header className="app-header">
-        <div className="app-header-left">
-          <Link href="/roles" className="brand" aria-label="HeadHunt Fidelity home">
-            HeadHunt<span className="brand-suffix">Fidelity</span>
-          </Link>
-          {user && (
-            <nav className="app-nav" aria-label="Primary">
-              <Link href="/roles">Roles</Link>
-              {canCreateRole ? <Link href="/roles/new">Create Role</Link> : null}
-
-              {isPlatformAdmin ? <Link href="/dev-admin">Admin</Link> : null}
-            </nav>
-          )}
-        </div>
+        <Link href="/roles" className="brand" aria-label="HeadHunt Fidelity home">
+          HeadHunt<span className="brand-suffix">Fidelity</span>
+        </Link>
+        {user && (
+          <nav className="app-nav" aria-label="Primary">
+            <Link href="/roles">Roles</Link>
+            {canCreateRole ? <Link href="/roles/new">Create Role</Link> : null}
+            {isPlatformAdmin ? <Link href="/dev-admin">Admin</Link> : null}
+          </nav>
+        )}
         {user && (
           <div className="app-header-right">
             <Link href="/settings/profile" className="app-identity" aria-label="Account settings">

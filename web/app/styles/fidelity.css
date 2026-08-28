@@ -14,22 +14,24 @@
   z-index: var(--z-sticky, 100);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* Explicit: components.css sets space-between, which fights the auto margin below. */
+  justify-content: flex-start;
   gap: var(--space-6);
   padding: var(--space-5) var(--space-8);
   background: var(--color-bg);
   border-bottom: 1px solid var(--color-border);
   backdrop-filter: none;
 }
-.app-header-left {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-}
 .app-header-right {
   display: flex;
   align-items: center;
   gap: var(--space-5);
+  /* Replaces space-between, which stopped working once nav became a sibling. */
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+.brand {
+  flex: 0 0 auto;
 }
 .brand {
   display: inline-flex;
@@ -1712,3 +1714,251 @@
   }
 }
 
+
+/* ---- Invitation / register landing -------------------------------------- */
+/* Standalone card, not .auth's two-column split: one decision, no marketing pitch. */
+.auth-invite {
+  width: min(100% - 2rem, 30rem);
+  margin: clamp(3rem, 2rem + 6vw, 6rem) auto;
+  padding: var(--space-8);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.auth-invite .page-title {
+  margin-top: var(--space-2);
+}
+.auth-invite .page-lede {
+  margin-top: var(--space-3);
+}
+.auth-invite .form {
+  margin-top: var(--space-6);
+}
+.auth-invite .form-actions {
+  margin-top: var(--space-5);
+}
+.auth-invite-foot {
+  margin-top: var(--space-6);
+}
+
+/* ---- Settings shell ----------------------------------------------------- */
+.settings-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+@media (max-width: 48rem) {
+  .settings-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  position: sticky;
+  top: var(--space-6);
+}
+@media (max-width: 48rem) {
+  .settings-nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-3);
+  }
+}
+.settings-nav a {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+}
+@media (max-width: 48rem) {
+  .settings-nav a {
+    border-left: 0;
+    padding: var(--space-1) 0;
+  }
+}
+.settings-nav a:hover {
+  color: var(--color-text-primary);
+  border-left-color: var(--color-border);
+}
+.settings-nav a.is-active {
+  color: var(--color-text-primary);
+  border-left-color: var(--color-text-primary);
+  font-weight: 600;
+}
+@media (max-width: 48rem) {
+  /* The rail's left border reads as an underline once the nav turns horizontal. */
+  .settings-nav a.is-active {
+    border-left: 0;
+    border-bottom: 2px solid var(--color-text-primary);
+  }
+}
+.settings-body {
+  min-width: 0;
+}
+.settings-section {
+  padding: var(--space-6);
+}
+.settings-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-4);
+}
+.settings-facts dd {
+  margin-top: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  color: var(--color-text-primary);
+}
+
+/* ---- Member list -------------------------------------------------------- */
+.member-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-4);
+  list-style: none;
+  padding: 0;
+}
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+.member-row:first-child {
+  border-top: 0;
+}
+.member-identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  /* Takes the slack so the controls sit hard right. */
+  flex: 1 1 12rem;
+}
+.member-name {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.member-joined {
+  flex: 0 0 auto;
+}
+@media (max-width: 40rem) {
+  .member-joined {
+    display: none;
+  }
+}
+.member-role {
+  flex: 0 0 auto;
+  width: auto;
+  padding: var(--space-1) var(--space-2);
+}
+.member-confirm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* ---- Small + destructive buttons --------------------------------------- */
+.btn--sm {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+.btn--danger {
+  background: var(--color-danger, #b42318);
+  border: 1px solid var(--color-danger, #b42318);
+  color: #fff;
+}
+.btn--danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+/* ---- Admin console tabs ------------------------------------------------- */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+.admin-tab {
+  padding: var(--space-3) var(--space-4);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+.admin-tab:hover {
+  color: var(--color-text-primary);
+}
+.admin-tab.is-active {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-text-primary);
+}
+
+/* ---- App header, narrow screens ---------------------------------------- */
+/* Below 64rem the nav takes its own row; below 40rem redundant pieces are dropped. */
+@media (max-width: 64rem) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+  }
+  .app-nav {
+    /* After brand (1) and identity (2), so it lands on the second row. */
+    order: 3;
+    flex-basis: 100%;
+    /* Scroll rather than wrap into a ragged block or push the page sideways. */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    /* Bleed to the edges so a scrolled item isn't clipped by the header padding. */
+    margin-inline: calc(var(--space-5) * -1);
+    padding-inline: var(--space-5);
+  }
+  .app-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .app-nav a {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 40rem) {
+  .app-header {
+    padding: var(--space-3) var(--space-4);
+  }
+  /* "HEADHUNT" alone still reads as the wordmark and buys ~7ch. */
+  .brand-suffix {
+    display: none;
+  }
+  /* The avatar already links to settings and has its own aria-label. */
+  .app-identity-text {
+    display: none;
+  }
+  .app-header-right {
+    gap: var(--space-3);
+  }
+  /* The coarse-pointer rule in components.css still holds the 44px min height. */
+  .app-header-right .btn {
+    padding-inline: var(--space-3);
+  }
+  .app-nav {
+    gap: var(--space-4);
+    margin-inline: calc(var(--space-4) * -1);
+    padding-inline: var(--space-4);
+  }
+}
