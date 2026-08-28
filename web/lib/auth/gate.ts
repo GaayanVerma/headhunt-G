@@ -24,6 +24,9 @@ function isPublicPath(pathname: string): boolean {
     pathname === "/login" ||
     pathname === "/" ||
     pathname.startsWith("/accept-invitation") ||
+    // Founder is signed out by definition; the unguessable token in the path is the credential.
+    pathname === "/register" ||
+    pathname.startsWith("/register/") ||
     pathname.startsWith("/api/auth")
   );
 }

@@ -21,7 +21,10 @@ const MATRIX: Record<Permission, Record<OrgRole, boolean>> = {
   [Permission.EvaluationCreate]: { [OrgRole.Owner]: false, [OrgRole.Member]: false },
   [Permission.EvaluationDecide]: { [OrgRole.Owner]: true, [OrgRole.Member]: false },
   [Permission.OrgUpdate]: { [OrgRole.Owner]: true, [OrgRole.Member]: false },
+  [Permission.MemberRead]: { [OrgRole.Owner]: true, [OrgRole.Member]: false },
   [Permission.MemberInvite]: { [OrgRole.Owner]: true, [OrgRole.Member]: false },
+  [Permission.MemberRemove]: { [OrgRole.Owner]: true, [OrgRole.Member]: false },
+  [Permission.MemberRoleUpdate]: { [OrgRole.Owner]: true, [OrgRole.Member]: false },
 };
 
 describe("can — the role x permission matrix", () => {

@@ -19,7 +19,10 @@ export enum Permission {
   EvaluationCreate = "evaluation:create",
   EvaluationDecide = "evaluation:decide",
   OrgUpdate = "org:update",
+  MemberRead = "member:read",
   MemberInvite = "member:invite",
+  MemberRemove = "member:remove",
+  MemberRoleUpdate = "member:role:update",
 }
 
 /** Tenant roles — the only values `member.role` may ever hold. */
@@ -59,7 +62,10 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     Permission.RoleDelete,
     Permission.CandidateRead,
     Permission.OrgUpdate,
+    Permission.MemberRead,
     Permission.MemberInvite,
+    Permission.MemberRemove,
+    Permission.MemberRoleUpdate,
     Permission.EvaluationDecide,
   ],
 

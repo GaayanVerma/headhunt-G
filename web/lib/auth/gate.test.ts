@@ -39,6 +39,20 @@ describe("decideGate", () => {
     });
   });
 
+  test("lets a logged-out founder reach their /register link", () => {
+    // Without this the emailed link 307s to /login, which has no register form.
+    expect(decideGate({ pathname: "/register/abc123", hasSession: false })).toEqual({
+      type: "next",
+    });
+  });
+
+  test("still protects other paths that merely start similarly", () => {
+    expect(decideGate({ pathname: "/roles/new", hasSession: false })).toEqual({
+      type: "redirect",
+      to: "/login",
+    });
+  });
+
   test("does NOT bounce a cookie-bearing request away from /login (no redirect loop)", () => {
     expect(decideGate({ pathname: "/login", hasSession: true })).toEqual({ type: "next" });
   });
